@@ -9,37 +9,45 @@
     --desk: #241f1a; --desk-2: #312b25; --paper: #f3eee4; --ink: #1c1915;
     --muted: #6e675f; --line: #ddd4c6; --gold: #e2b340; --gold-ink: #6a4e12; --blue: #2c628f;
   }
+  html { -webkit-text-size-adjust: 100%; }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--desk); color: var(--paper);
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    overflow-x: hidden;
   }
-  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
-  h1 { font-family: Palatino, "Songti SC", Georgia, serif; font-weight: 500; font-size: 2.4rem; margin: 0.3rem 0; }
-  .kicker { letter-spacing: 0.14em; color: var(--gold); font-size: 0.85rem; }
+  main { max-width: 46rem; margin: 0 auto; padding: 1rem 0.8rem 3rem; }
+  h1 { font-family: Palatino, "Songti SC", Georgia, serif; font-weight: 500; font-size: 1.8rem; margin: 0.2rem 0; line-height: 1.2; }
+  .kicker { letter-spacing: 0.12em; color: var(--gold); font-size: 0.78rem; }
+  .lead, .hint, .foot, .join, .notes { overflow-wrap: anywhere; }
   .lead { max-width: 38rem; line-height: 1.6; color: rgb(243 238 228 / 0.85); }
   #wx-tip { display: none; background: var(--gold); color: var(--ink); border-radius: 1rem; padding: 0.9rem 1rem; margin: 1rem 0; line-height: 1.55; }
   #wx-tip p { margin: 0.4rem 0; }
   #wx-url { user-select: all; word-break: break-all; font-weight: 600; }
-  .modes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
-  audio { width: 100%; height: 2.2rem; margin-top: 0.25rem; }
-  .anchors { display: grid; gap: 0.6rem; margin: 0.8rem 0 0.4rem; }
-  #voice { display: block; width: 100%; margin-top: 0.35rem; padding: 0.75rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; }
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; margin: 0.8rem 0; }
+  audio, select, input, button { max-width: 100%; }
+  audio { width: 100%; height: 2.4rem; margin-top: 0.2rem; }
+  .anchors { display: grid; gap: 0.75rem; margin: 0.8rem 0 0.4rem; }
+  .anchors b { display: block; font-size: 0.92rem; }
+  #voice { display: block; width: 100%; margin-top: 0.35rem; padding: 0.75rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 1rem; }
   .modes button, .ghost {
-    border: 0; border-radius: 999px; padding: 0.7rem 1rem; text-align: left; color: var(--paper); background: var(--desk-2);
+    border: 0; border-radius: 0.9rem; padding: 0.55rem 0.45rem; text-align: left; color: var(--paper); background: var(--desk-2);
+    min-width: 0; white-space: normal; line-height: 1.3;
   }
   .modes button.on { background: var(--gold); color: var(--ink); }
-  .modes small, .hint { display: block; font-size: 0.75rem; opacity: 0.8; }
+  .modes small { display: block; margin-top: 0.15rem; font-size: 0.68rem; line-height: 1.35; opacity: 0.8; }
+  .hint { display: block; font-size: 0.78rem; line-height: 1.55; opacity: 0.85; margin: 0.55rem 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
-  .sheet { background: var(--paper); color: var(--ink); border-radius: 1.25rem; padding: 1.4rem 1rem 1.6rem; }
-  .script { font-family: Palatino, "Palatino Linotype", "Songti SC", Georgia, serif; font-size: 1.28rem; line-height: 1.45; }
-  .chunkline { padding-top: 0.85rem; margin: 0; }
-  .tok { display: inline-flex; flex-direction: column; vertical-align: bottom; margin: 0 0.12rem 0.15rem; }
-  .say { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-style: normal; font-size: 0.68rem; color: var(--gold-ink); max-width: 9.5rem; line-height: 1.2; }
+  .sheet { background: var(--paper); color: var(--ink); border-radius: 1.25rem; padding: 0.95rem 0.7rem 1.2rem; }
+  .script { font-family: Palatino, "Palatino Linotype", "Songti SC", Georgia, serif; font-size: 1.12rem; line-height: 1.35; }
+  .chunkline { display: block; padding-top: 0.45rem; margin: 0; }
+  .tok { display: inline-block; vertical-align: bottom; margin: 0.2rem 0.16rem 0.15rem; max-width: 100%; }
+  .say { display: block; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-style: normal; font-size: 0.62rem; color: var(--gold-ink); max-width: 7.4rem; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; margin-bottom: 0.08rem; }
+  .wordrow { display: inline-flex; align-items: baseline; flex-wrap: wrap; max-width: 100%; }
   .hit { background: var(--gold); border-radius: 0.2rem; padding: 0 0.12rem; }
   .mini, .tie { color: var(--blue); font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-style: normal; }
-  .mini { font-size: 0.68rem; position: relative; top: -0.45rem; }
-  .slash { color: var(--muted); font-style: normal; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 0.95rem; }
+  .mini { font-size: 0.62rem; margin-left: 0.08rem; white-space: nowrap; }
+  .slash { color: var(--muted); font-style: normal; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 0.9rem; white-space: nowrap; }
   .paren, .tail { color: var(--muted); }
   .paren .hit, .tail .hit { color: var(--ink); }
   .line-on { background: rgb(226 179 64 / 0.28); border-radius: 0.75rem; }
@@ -53,18 +61,26 @@
   .join.link { border-top-style: dashed; } .join.link b { color: var(--blue); }
   .join.breath b { color: var(--ink); }
   .join.reset { margin-top: 0.8rem; border-top-style: solid; } .join.reset b { color: var(--gold-ink); }
-  .bar { display: flex; justify-content: space-between; gap: 1rem; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; }
-  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; color: var(--muted); font-size: 0.75rem; margin-top: 0.8rem; }
+  .bar { display: flex; justify-content: space-between; gap: 0.6rem; align-items: flex-end; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; }
+  .bar h2 { font-family: Palatino, "Songti SC", Georgia, serif; font-weight: 500; font-size: 1.25rem; line-height: 1.3; margin: 0.15rem 0; }
+  .legend { display: grid; grid-template-columns: 1fr; gap: 0.45rem; color: var(--muted); font-size: 0.75rem; line-height: 1.4; margin-top: 0.8rem; }
   .legend b { display: block; }
+  .ratebox { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.4rem 0 0.6rem; }
+  .ratebox input[type="range"] { flex: 1 1 100%; width: 100%; min-width: 0; }
   .foot { color: var(--muted); font-size: 0.85rem; line-height: 1.55; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.8rem; }
   .crib { display: grid; gap: 0.5rem; margin-top: 1.2rem; }
   .crib article { background: var(--desk-2); border-radius: 1rem; padding: 0.7rem 0.9rem; }
   .crib .sayw { font-family: Palatino, Georgia, serif; color: var(--gold); font-size: 1.15rem; margin: 0.15rem 0; }
   @media (min-width: 700px) {
-    .notes { grid-template-columns: 1fr 1fr; }
-    .legend { grid-template-columns: 1fr 1fr 1fr 1fr; }
-    .crib { grid-template-columns: 1fr 1fr; }
+    main { padding: 2rem 1rem 4rem; }
+    h1 { font-size: 2.4rem; }
     .sheet { padding: 1.8rem 1.6rem; }
+    .script { font-size: 1.28rem; }
+    .say { max-width: 9.5rem; font-size: 0.68rem; }
+    .notes { grid-template-columns: 1fr 1fr; }
+    .legend { grid-template-columns: 1fr 1fr; }
+    .crib { grid-template-columns: 1fr 1fr; }
+    .bar h2 { font-size: 1.6rem; }
   }
 </style>
 </head>
@@ -84,7 +100,7 @@
     <div class="bar">
       <div>
         <div class="hint">ENGLISH NEWS · FEATURE · ABOUT 60″</div>
-        <h2 style="font-family:Palatino,Georgia,serif;font-weight:500;margin:0.2rem 0">非遗遇上城市生活</h2>
+        <h2>非遗遇上城市生活</h2>
       </div>
       <button class="ghost" id="readall" type="button">通读</button>
     </div>
@@ -111,14 +127,14 @@
       <select id="voice" aria-label="美音主播"></select>
     </label>
     <p class="hint" id="voicehint"></p>
-    <p class="hint">语速
+    <div class="ratebox">
+      <span>语速 <b id="raten">0.90×</b></span>
       <input id="rate" type="range" min="0.7" max="1.15" step="0.05" value="0.9" aria-label="语速">
-      <span id="raten">0.90×</span>
       <button type="button" data-rate="0.75">慢练</button>
       <button type="button" data-rate="0.9">跟读</button>
       <button type="button" data-rate="1">常速</button>
       <label class="ghost">用手机麦克风录全篇<input id="recall" class="sr-only" type="file" accept="audio/*" capture="user"></label>
-    </p>
+    </div>
     <div id="allscore"></div>
     <div class="legend">
       <div><b style="color:var(--gold-ink)">黄底</b>逻辑重音，新信息</div>
@@ -545,14 +561,13 @@ function face(tok) {
 function slash(br) { return br === "up" ? "/ ↗" : br === "breath" ? "// ↗" : br === "fall" ? "↘" : ""; }
 function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
 function tokHTML(tok) {
-  const bits = [];
-  if (tok.say) bits.push('<i class="say">' + tok.say + "</i>");
-  bits.push('<span class="' + (newsOn() && tok.hit ? "hit" : "") + '">' + face(tok) + "</span>");
-  if (phonoOn() && tok.weak) bits.push('<i class="mini">(' + tok.weak + ")</i>");
-  if (phonoOn() && tok.plo) bits.push('<i class="mini">' + tok.plo + "</i>");
-  if (phonoOn() && tok.asm) bits.push('<i class="mini">' + tok.asm + "</i>");
-  if (phonoOn() && tok.link) bits.push('<span class="tie">' + (tok.link === "w" ? "w‿" : tok.link === "j" ? "j‿" : "‿") + "</span>");
-  return '<span class="tok">' + bits.join("") + "</span>";
+  const marks = [];
+  if (phonoOn() && tok.weak) marks.push('<i class="mini">(' + tok.weak + ")</i>");
+  if (phonoOn() && tok.plo) marks.push('<i class="mini">' + tok.plo + "</i>");
+  if (phonoOn() && tok.asm) marks.push('<i class="mini">' + tok.asm + "</i>");
+  if (phonoOn() && tok.link) marks.push('<span class="tie">' + (tok.link === "w" ? "w‿" : tok.link === "j" ? "j‿" : "‿") + "</span>");
+  const say = tok.say ? '<i class="say">' + tok.say + "</i>" : "";
+  return '<span class="tok">' + say + '<span class="wordrow"><span class="' + (newsOn() && tok.hit ? "hit" : "") + '">' + face(tok) + "</span>" + marks.join("") + "</span></span>";
 }
 function draw() {
   document.getElementById("modes").innerHTML = [
