@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合标 · Received Pronunciation</title>
+<style>
+  :root {
+    --desk: #241f1a; --desk-2: #312b25; --paper: #f3eee4; --ink: #1c1915;
+    --muted: #6e675f; --line: #ddd4c6; --gold: #e2b340; --gold-ink: #6a4e12; --blue: #2c628f;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--desk); color: var(--paper);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    overflow-x: hidden;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 1rem 0.8rem 3rem; }
+  h1 { font-family: Palatino, "Songti SC", Georgia, serif; font-weight: 500; font-size: 1.8rem; margin: 0.2rem 0; line-height: 1.2; }
+  .kicker { letter-spacing: 0.12em; color: var(--gold); font-size: 0.78rem; }
+  .lead, .hint, .foot, .join, .notes { overflow-wrap: anywhere; }
+  .lead { max-width: 38rem; line-height: 1.6; color: rgb(243 238 228 / 0.85); }
+  #wx-tip { display: none; background: var(--gold); color: var(--ink); border-radius: 1rem; padding: 0.9rem 1rem; margin: 1rem 0; line-height: 1.55; }
+  #wx-tip p { margin: 0.4rem 0; }
+  #wx-url { user-select: all; word-break: break-all; font-weight: 600; }
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; margin: 0.8rem 0; }
+  .stories { display: grid; grid-template-columns: 1fr; gap: 0.4rem; margin: 0.8rem 0 0.2rem; }
+  .stories button {
+    border: 0; border-radius: 0.9rem; padding: 0.65rem 0.6rem; text-align: left; color: var(--paper); background: var(--desk-2);
+    min-width: 0; line-height: 1.3;
+  }
+  .stories button.on { background: var(--gold); color: var(--ink); }
+  .stories small { display: block; margin-top: 0.12rem; font-size: 0.68rem; line-height: 1.35; opacity: 0.75; }
+  audio, select, input, button { max-width: 100%; }
+  audio { width: 100%; height: 2.4rem; margin-top: 0.2rem; }
+  .anchors { display: grid; gap: 0.75rem; margin: 0.8rem 0 0.4rem; }
+  .anchors b { display: block; font-size: 0.92rem; }
+  #voice { display: block; width: 100%; margin-top: 0.35rem; padding: 0.75rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 1rem; }
+  .modes button, .ghost {
+    border: 0; border-radius: 0.9rem; padding: 0.55rem 0.45rem; text-align: left; color: var(--paper); background: var(--desk-2);
+    min-width: 0; white-space: normal; line-height: 1.3;
+  }
+  .modes button.on { background: var(--gold); color: var(--ink); }
+  .modes small { display: block; margin-top: 0.15rem; font-size: 0.68rem; line-height: 1.35; opacity: 0.8; }
+  .hint { display: block; font-size: 0.78rem; line-height: 1.55; opacity: 0.85; margin: 0.55rem 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .sheet { background: var(--paper); color: var(--ink); border-radius: 1.25rem; padding: 0.95rem 0.7rem 1.2rem; }
+  .script { font-family: Palatino, "Palatino Linotype", "Songti SC", Georgia, serif; font-size: 1.12rem; line-height: 1.35; }
+  .chunkline { display: block; padding-top: 0.45rem; margin: 0; }
+  .tok { display: inline-block; vertical-align: bottom; margin: 0.2rem 0.16rem 0.15rem; max-width: 100%; }
+  .say { display: block; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-style: normal; font-size: 0.62rem; color: var(--gold-ink); max-width: 7.4rem; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; margin-bottom: 0.08rem; }
+  .wordrow { display: inline-flex; align-items: baseline; flex-wrap: wrap; max-width: 100%; }
+  .hit { background: var(--gold); border-radius: 0.2rem; padding: 0 0.12rem; }
+  .mini, .tie { color: var(--blue); font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-style: normal; }
+  .mini { font-size: 0.62rem; margin-left: 0.08rem; white-space: nowrap; }
+  .slash { color: var(--muted); font-style: normal; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 0.9rem; white-space: nowrap; }
+  .wave { margin: 0.35rem 0 0.05rem; }
+  .wave svg { width: 100%; height: auto; display: block; }
+  .wave polyline { fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  .wave-row { display: flex; gap: 0.12rem; }
+  .wave .cell { min-width: 0; text-align: center; font-family: Palatino, Georgia, serif; font-size: 0.62rem; line-height: 1.15; color: #8a8178; word-break: break-word; }
+  .wave .cell.peak { color: var(--gold-ink); font-weight: 700; }
+  .wave .cell.low { color: #c0b6aa; }
+  .wave-tag { display: block; font-size: 0.62rem; color: var(--muted); margin-bottom: 0.1rem; }
+  .paren, .tail { color: var(--muted); }
+  .paren .hit, .tail .hit { color: var(--ink); }
+  .line-on { background: rgb(226 179 64 / 0.28); border-radius: 0.75rem; }
+  .line { padding: 0.4rem 0.6rem; }
+  .openbtn { border: 0; background: transparent; color: var(--muted); padding: 0; }
+  .num { color: var(--gold-ink); margin-right: 0.6rem; }
+  .notes { display: grid; gap: 0.7rem; border-top: 1px solid var(--line); margin-top: 0.8rem; padding-top: 0.7rem; font-size: 0.9rem; line-height: 1.55; }
+  .notes b { display: block; font-size: 0.75rem; font-weight: 560; }
+  .join { display: flex; flex-wrap: wrap; gap: 0.3rem 0.7rem; margin: 0.4rem 0.6rem 0; padding-top: 0.45rem; border-top: 1px dashed var(--line); color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+  .join b { letter-spacing: 0.02em; }
+  .join.link { border-top-style: dashed; } .join.link b { color: var(--blue); }
+  .join.breath b { color: var(--ink); }
+  .join.reset { margin-top: 0.8rem; border-top-style: solid; } .join.reset b { color: var(--gold-ink); }
+  .bar { display: flex; justify-content: space-between; gap: 0.6rem; align-items: flex-end; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; }
+  .bar h2 { font-family: Palatino, "Songti SC", Georgia, serif; font-weight: 500; font-size: 1.25rem; line-height: 1.3; margin: 0.15rem 0; }
+  .recbox { margin: 0.85rem 0 0.3rem; }
+  .accents { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.45rem; }
+  .accents button {
+    border: 1px solid var(--line); border-radius: 0.9rem; background: #fff; color: var(--ink);
+    font: inherit; text-align: left; padding: 0.65rem 0.7rem; line-height: 1.3;
+  }
+  .accents button.on { background: var(--gold); border-color: var(--gold); }
+  .accents small { display: block; margin-top: 0.12rem; font-size: 0.68rem; line-height: 1.35; color: var(--muted); }
+  .accents button.on small { color: var(--ink); opacity: 0.75; }
+  .rec, .line-rec {
+    width: 100%; border: 0; border-radius: 0.9rem; background: var(--gold); color: var(--ink);
+    font: inherit; font-size: 1.05rem; font-weight: 650; padding: 0.95rem 1rem;
+  }
+  .rec.on, .line-rec.on { background: #9c2f2f; color: #fff; }
+  .line-rec { width: auto; font-size: 0.95rem; padding: 0.7rem 1rem; }
+  .filebtn { display: inline-block; margin-top: 0.55rem; color: var(--muted); font-size: 0.8rem; text-decoration: underline; }
+  .legend { display: grid; grid-template-columns: 1fr; gap: 0.45rem; color: var(--muted); font-size: 0.75rem; line-height: 1.4; margin-top: 0.8rem; }
+  .legend b { display: block; }
+  .ratebox { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.4rem 0 0.6rem; }
+  .ratebox input[type="range"] { flex: 1 1 100%; width: 100%; min-width: 0; }
+  .foot { color: var(--muted); font-size: 0.85rem; line-height: 1.55; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.8rem; }
+  .crib { display: grid; gap: 0.5rem; margin-top: 1.2rem; }
+  .crib article { background: var(--desk-2); border-radius: 1rem; padding: 0.7rem 0.9rem; }
+  .crib .sayw { font-family: Palatino, Georgia, serif; color: var(--gold); font-size: 1.15rem; margin: 0.15rem 0; }
+  @media (min-width: 700px) {
+    main { padding: 2rem 1rem 4rem; }
+    h1 { font-size: 2.4rem; }
+    .sheet { padding: 1.8rem 1.6rem; }
+    .script { font-size: 1.28rem; }
+    .say { max-width: 9.5rem; font-size: 0.68rem; }
+    .notes { grid-template-columns: 1fr 1fr; }
+    .legend { grid-template-columns: 1fr 1fr; }
+    .crib { grid-template-columns: 1fr 1fr; }
+    .stories { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">英音新闻 · RECEIVED PRONUNCIATION</p>
+  <h1>合标 · 英音</h1>
+  <p class="lead">这一页只按 Received Pronunciation，BBC 新闻主播的读法。黄底仍是新信息。词尾 r 不卷。词首 r 要读。for、or 后面是元音时，r 要连上。元音之间的 t 清楚，不弹舌。ask、after、classroom 的 a 是长音。new、unusually 有 /j/。不要和美音页混在一起读。</p>
+  <div id="wx-tip">
+    <b>存到「文件」里也不会出现 Safari 或 Chrome。这是苹果的限制，不是没点对。</b>
+    <p>本地 html 文件不能交给浏览器。微信对文件也没有「用浏览器打开」。</p>
+    <p>长按上面的网址，点复制。退出微信，打开 Safari，粘贴到地址栏，再点前往。</p>
+  </div>
+  <div class="stories" id="stories"></div>
+  <div class="modes" id="modes"></div>
+  <p class="hint" id="spine"></p>
+  <section class="sheet">
+    <div class="bar">
+      <div>
+        <div class="hint" id="story-meta">ENGLISH NEWS · FEATURE · ABOUT 60″</div>
+        <h2 id="story-title">非遗遇上城市生活</h2>
+      </div>
+    </div>
+    <div class="recbox">
+      <p class="hint" id="accent-note">现在按 Received Pronunciation 评。扣的是元音上拖住的卷舌，不扣词首 r，也不扣 for‿a 这种短连读。later、spotted、started 的 t 要清楚，不要弹成 ɾ，也不要吞成喉塞。</p>
+      <button type="button" class="rec" id="rec-all" data-rec="all">开始录音</button>
+      <p class="hint" id="rec-status">点「开始录音」，允许麦克风，读完全篇后再点一次，就会自动评分。展开某一句，也可以只录这一句。</p>
+      <label class="filebtn">已经用录音机读过，选这段声音来评分<input id="recall" class="sr-only" type="file" accept="audio/*"></label>
+    </div>
+    <div id="allscore"></div>
+    <div class="legend">
+      <div><b style="color:var(--gold-ink)">黄底</b>逻辑重音，新信息</div>
+      <div><b>/ ↗ · // ↗ · ↘</b>意群抬起，换气，说完落下</div>
+      <div><b style="color:var(--blue)">‿ (ə) t̚</b>连读，弱读，失爆，同化</div>
+      <div><b>语势曲线</b>词在线上的位置就是音高。虚词贴底，黄点是高点</div>
+      <div><b>Received</b>词尾 r 不读。linking r 要读。t 不弹。长 a、圆唇 o、new 的 /j/ 对照蓝色读音</div>
+    </div>
+    <div id="sheet"></div>
+    <p class="foot">这是 Received Pronunciation，不是美音。↗ 抬着走，// 换气，↘ 才落下。词尾和辅音前的 r 不读。researchers 的开头 r、room 里的 r、for‿a 和 or‿upset 的连读 r 要读。China 和 idea 后面本来没有 r，不要加插入 r。later、spotted、started 的 t 不弹。这是自检，不是考官分。</p>
+  </section>
+  <h2 style="font-family:Palatino,Georgia,serif;font-weight:500">稿边读音</h2>
+  <div class="crib" id="crib"></div>
+</main>
+<script>
+/**
+ * Playback follows the copy marks: ↗ stays unfinished, // takes a breath, ↘ falls.
+ * Scoring listens for those breaths, the final fall, and the accent the student chose.
+ * Received Pronunciation. Coda r is silent. Onset r and linking r are required.
+ * Intervocalic t is a clear alveolar stop, not an American flap, and not a glottal substitute.
+ */
+
+/**
+ * @typedef {Object} Part
+ * @property {string} text
+ * @property {number} pitch
+ * @property {number} rate
+ * @property {number} volume
+ * @property {number} gap
+ */
+
+/**
+ * @typedef {Object} Spec
+ * @property {number} breaths
+ * @property {number} lifts
+ * @property {string[]} hits
+ * @property {string[]} words
+ * @property {boolean} wantsFall
+ * @property {"us" | "uk"} [accent]
+ * @property {string | null} [transcript]
+ * @property {number | null} [confidence]
+ */
+
+/**
+ * @typedef {Object} Grade
+ * @property {number} total
+ * @property {string} headline
+ * @property {string} detail
+ * @property {number} pause
+ * @property {number} ending
+ * @property {number | null} words
+ * @property {number | null} pron
+ * @property {"us" | "uk"} accent
+ */
+
+const MALE = /\b(guy|david|mark|alex|daniel|aaron|nathan|fred|tom|brian|christopher|eric|james|male)\b/i;
+const FEMALE_RANK = [
+  /samantha/i,
+  /aria/i,
+  /jenny/i,
+  /zira/i,
+  /susan/i,
+  /nicky/i,
+  /joanna/i,
+  /salli/i,
+  /kimberly/i,
+  /ivy/i,
+  /google us english/i,
+  /female/i,
+];
+
+/** @param {SpeechSynthesisVoice} voice */
+function voicePenalty(voice) {
+  const rank = FEMALE_RANK.findIndex((re) => re.test(voice.name));
+  const robotic = /espeak|compact|pico|android/i.test(voice.name) ? 30 : 0;
+  const male = MALE.test(voice.name) ? 12 : 0;
+  return (rank === -1 ? 14 : rank) + robotic + male;
+}
+
+/** @param {SpeechSynthesisVoice[]} list */
+function rankVoices(list) {
+  const american = list.filter((voice) => /en[-_]US/i.test(voice.lang) || /United States/i.test(voice.name));
+  const pool = american.length > 0 ? american : list.filter((voice) => /^en/i.test(voice.lang));
+  return [...pool].sort((a, b) => voicePenalty(a) - voicePenalty(b));
+}
+
+/** @param {{ say?: string, t: string }} tok */
+function spokenWord(tok) {
+  return (tok.say || tok.t).replace(/[.,?!:;]+$/g, "");
+}
+
+/**
+ * @param {any} line
+ * @param {number} rate
+ * @returns {Part[]}
+ */
+function lineParts(line, rate) {
+  /** @type {Part[]} */
+  const parts = [];
+  line.chunks.forEach((/** @type {any} */ chunk, /** @type {number} */ index) => {
+    const prev = line.chunks[index - 1];
+    let gap = 0;
+    if (prev?.br === "breath") gap = Math.round(400 / rate);
+    else if (prev?.br === "up") gap = Math.round(150 / rate);
+    else if (prev) gap = Math.round(70 / rate);
+    const words = chunk.toks.map(spokenWord).join(" ");
+    const last = index === line.chunks.length - 1;
+    let text = words;
+    let pitch = 1;
+    let volume = 1;
+    let localRate = rate;
+    if (chunk.kind === "paren") {
+      text = `${words},`;
+      pitch = 0.86;
+      volume = 0.78;
+      localRate = rate * 1.06;
+    } else if (chunk.kind === "tail" || chunk.br === "end") {
+      text = `${words}.`;
+      pitch = 0.8;
+      volume = 0.76;
+      localRate = rate * 1.08;
+    } else if (chunk.br === "fall" || last) {
+      text = `${words}.`;
+      pitch = 0.82;
+    } else if (chunk.br === "breath") {
+      text = `${words},`;
+      pitch = 1.18;
+    } else {
+      text = `${words},`;
+      pitch = 1.14;
+    }
+    parts.push({ text, pitch, rate: localRate, volume, gap });
+  });
+  return parts;
+}
+
+/**
+ * @param {any[]} lines
+ * @param {number} rate
+ * @returns {Part[]}
+ */
+function scriptParts(lines, rate) {
+  /** @type {Part[]} */
+  const all = [];
+  lines.forEach((line) => {
+    const parts = lineParts(line, rate);
+    if (line.bridge && parts[0]) {
+      const extra = line.bridge.hold === "link" ? 140 : line.bridge.hold === "breath" ? 400 : 700;
+      parts[0].gap += Math.round(extra / rate);
+    }
+    all.push(...parts);
+  });
+  return all;
+}
+
+/** @param {any[] | any} input */
+function specOf(input) {
+  const list = Array.isArray(input) ? input : [input];
+  let breaths = 0;
+  let lifts = 0;
+  /** @type {string[]} */
+  const hits = [];
+  /** @type {string[]} */
+  const words = [];
+  const skip = new Set(["a", "an", "the", "of", "and", "to", "for", "that", "in", "on", "at", "as", "with", "from", "has", "than", "or", "by"]);
+  list.forEach((line) => {
+    if (line.bridge && line.bridge.hold !== "link") breaths += 1;
+    line.chunks.forEach((/** @type {any} */ chunk, /** @type {number} */ index) => {
+      const last = index === line.chunks.length - 1;
+      if (!last && chunk.br === "breath") breaths += 1;
+      if (!last && chunk.br === "up") lifts += 1;
+      chunk.toks.forEach((/** @type {any} */ tok) => {
+        if (tok.hit) hits.push(tok.t);
+        const bare = String(tok.t).toLowerCase().replace(/[.,?!:;]+/g, "");
+        if (bare && !skip.has(bare)) words.push(tok.t);
+      });
+    });
+  });
+  const lastLine = list[list.length - 1];
+  const lastChunk = lastLine?.chunks?.[lastLine.chunks.length - 1];
+  return { breaths, lifts, hits, words, wantsFall: lastChunk?.br === "fall" };
+}
+
+/** @param {string} token */
+function formsOf(token) {
+  const clean = token.toLowerCase().replace(/[.,?!:;]+/g, "").trim();
+  /** @type {Record<string, string[]>} */
+  const special = {
+    "35": ["35", "thirty five", "thirty-five"],
+    "37.8 percent": ["37.8", "thirty seven point eight", "thirty-seven point eight", "point eight"],
+    "72": ["72", "seventy two", "seventy-two"],
+    "87.48 million": ["87.48", "eighty seven point four eight", "eighty-seven point four eight"],
+    "chrono treasures": ["chrono treasures", "chrono treasure"],
+    foshan: ["foshan", "fo shan"],
+    qingdao: ["qingdao", "chingdao", "ching dow", "tsingtao"],
+    qufu: ["qufu", "chu fu", "choo foo"],
+    shandong: ["shandong", "shan dong"],
+    fuzhou: ["fuzhou", "fu zhou"],
+    fujian: ["fujian", "fu jian"],
+    guilin: ["guilin", "gui lin"],
+    guangxi: ["guangxi", "guang xi"],
+    jingdezhen: ["jingdezhen", "jing de zhen"],
+    jiangxi: ["jiangxi", "jiang xi"],
+    xiangyunsha: ["xiangyunsha", "xiang yun sha"],
+    gambiered: ["gambiered", "gam biered", "gambeered"],
+    guangdong: ["guangdong", "guang dong"],
+    weibo: ["weibo", "wei bo"],
+    beijing: ["beijing", "bei jing", "bay jing"],
+    "huang": ["huang", "hwang"],
+    yiling: ["yiling", "yi ling", "yee ling", "yee-ling"],
+    taizhou: ["taizhou", "tai zhou", "ty joh"],
+    zhejiang: ["zhejiang", "zhe jiang"],
+    altay: ["altay", "altai", "al tay"],
+    hemu: ["hemu", "he mu", "huh moo"],
+    "3,600": ["3,600", "3600", "three thousand six hundred", "thirty six hundred", "thirty-six hundred"],
+    "31-year-old": ["31", "thirty one", "thirty-one", "31-year-old", "thirty-one-year-old"],
+    "300 million": ["300 million", "300", "three hundred million"],
+    "2022": ["2022", "twenty twenty two", "twenty twenty-two", "two thousand twenty-two"],
+    olympics: ["olympics", "olympic"],
+    "snow-covered": ["snow-covered", "snow covered"],
+    malta: ["malta"],
+    salon: ["salon"],
+    unesco: ["unesco"],
+    xiamen: ["xiamen", "xia men", "shyah men"],
+    chen: ["chen"],
+    xiao: ["xiao", "shao", "hsiao"],
+    "21st": ["21st", "21", "twenty first", "twenty-first"],
+    gastronomic: ["gastronomic"],
+    culinary: ["culinary"],
+    nourishment: ["nourishment"],
+    changsha: ["changsha", "chang sha"],
+    xinhua: ["xinhua", "xin hua"],
+    "160": ["160", "one hundred sixty", "one hundred and sixty", "a hundred and sixty"],
+    hunan: ["hunan", "hu nan"],
+    huayuan: ["huayuan", "hua yuan"],
+    biota: ["biota", "biotae"],
+    xiangxi: ["xiangxi", "xiang xi"],
+    tujia: ["tujia", "tu jia"],
+    miao: ["miao"],
+    sinsk: ["sinsk"],
+    "stage 4": ["stage 4", "stage four", "stage 4"],
+    "soft-bodied": ["soft-bodied", "soft bodied"],
+    chengjiang: ["chengjiang", "cheng jiang"],
+    burgess: ["burgess"],
+    odyssey: ["odyssey"],
+    xishuangbanna: ["xishuangbanna", "xi shuang banna"],
+    kunming: ["kunming", "kun ming"],
+    yunnan: ["yunnan", "yun nan"],
+    "3-1": ["3-1", "3 to 1", "three to one", "three one"],
+    blg: ["blg", "b l g"],
+    gen: ["gen", "jen"],
+    lpl: ["lpl", "l p l"],
+    edg: ["edg", "e d g"],
+    knight: ["knight", "night"],
+    zhuo: ["zhuo", "jwo"],
+    barclays: ["barclays"],
+    tianjin: ["tianjin", "tian jin"],
+    egyptian: ["egyptian"],
+    abdelrahman: ["abdelrahman", "abdel rahman"],
+    adham: ["adham"],
+    zaky: ["zaky"],
+    nev: ["nev", "n e v"],
+    chassis: ["chassis", "chassie", "chassey"],
+    luban: ["luban", "lu ban"],
+    "2,500": ["2500", "2,500", "two thousand five hundred"],
+    "20": ["20", "twenty"],
+    jitian: ["jitian", "ji tian", "jee tyen"],
+    manman: ["manman", "man man"],
+    chengdu: ["chengdu", "cheng du"],
+    tianfu: ["tianfu", "tian fu"],
+    unicef: ["unicef", "yoo ni sef"],
+    guppies: ["guppies", "guppy"],
+    gonghe: ["gonghe", "gong he"],
+    qinghai: ["qinghai", "qing hai"],
+    tibet: ["tibet"],
+    mammoth: ["mammoth", "mammoths"],
+    eurasia: ["eurasia"],
+    geological: ["geological"],
+    august: ["august"],
+    cliff: ["cliff"],
+    tusks: ["tusks", "tusk"],
+    hug: ["hug"],
+    inclusive: ["inclusive"],
+    impairment: ["impairment"],
+    "2025": ["2025", "twenty twenty five", "twenty twenty-five"],
+    "66": ["66", "sixty six", "sixty-six"],
+    "8,611": ["8611", "8,611", "eight thousand six hundred and eleven", "eight thousand six hundred eleven"],
+    "75": ["75", "seventy five", "seventy-five"],
+    "70": ["70", "seventy"],
+    "15-centimeter": ["15", "fifteen", "fifteen centimeter", "fifteen-centimeter"],
+    "1.3": ["1.3", "one point three", "1 point 3"],
+  };
+  return special[clean] || [clean];
+}
+
+/**
+ * @param {string} transcript
+ * @param {string[]} hits
+ */
+function keywordScore(transcript, hits) {
+  const said = transcript.toLowerCase();
+  let got = 0;
+  /** @type {string[]} */
+  const miss = [];
+  hits.forEach((hit) => {
+    if (formsOf(hit).some((form) => said.includes(form))) got += 1;
+    else miss.push(hit.replace(/[.,?!:;]+$/g, ""));
+  });
+  return { got, total: hits.length, miss };
+}
+
+/**
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ * @param {number} start
+ * @param {number} length
+ */
+function pitchAt(samples, sampleRate, start, length) {
+  const end = Math.min(samples.length, start + length);
+  const size = end - start;
+  if (size < 500) return 0;
+  let energy = 0;
+  for (let i = start; i < end; i += 1) energy += samples[i] * samples[i];
+  if (energy / size < 0.0003) return 0;
+  const minLag = Math.floor(sampleRate / 420);
+  const maxLag = Math.min(Math.floor(sampleRate / 80), size - 1);
+  let best = 0;
+  let bestLag = 0;
+  for (let lag = minLag; lag <= maxLag; lag += 2) {
+    let corr = 0;
+    for (let i = start; i < end - lag; i += 2) corr += samples[i] * samples[i + lag];
+    if (corr > best) {
+      best = corr;
+      bestLag = lag;
+    }
+  }
+  if (!bestLag || best < energy * 0.12) return 0;
+  return sampleRate / bestLag;
+}
+
+/**
+ * @param {Float32Array} samples
+ * @param {number} from
+ * @param {number} to
+ */
+function decimate(samples, from, to) {
+  if (from <= to * 1.08) return { data: samples, rate: from };
+  const step = from / to;
+  const n = Math.floor(samples.length / step);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const a = Math.floor(i * step);
+    const b = Math.min(samples.length, Math.floor((i + 1) * step));
+    let sum = 0;
+    for (let j = a; j < b; j += 1) sum += samples[j];
+    out[i] = sum / Math.max(1, b - a);
+  }
+  return { data: out, rate: to };
+}
+
+/**
+ * @param {Float32Array} frame
+ * @param {number} sampleRate
+ * @param {number} lo
+ * @param {number} hi
+ */
+function bandEnergy(frame, sampleRate, lo, hi) {
+  const n = frame.length;
+  const k0 = Math.max(1, Math.round((lo * n) / sampleRate));
+  const k1 = Math.max(k0, Math.round((hi * n) / sampleRate));
+  let energy = 0;
+  let count = 0;
+  for (let k = k0; k <= k1; k += 1) {
+    const coeff = 2 * Math.cos((2 * Math.PI * k) / n);
+    let s0 = 0;
+    let s1 = 0;
+    let s2 = 0;
+    for (let i = 0; i < n; i += 1) {
+      s0 = frame[i] + coeff * s1 - s2;
+      s2 = s1;
+      s1 = s0;
+    }
+    const power = s1 * s1 + s2 * s2 - coeff * s1 * s2;
+    energy += power > 0 ? power : 0;
+    count += 1;
+  }
+  return count ? energy / count : 0;
+}
+
+/**
+ * Sustained r-colour inside a vowel is General American. A short low-F3 burst at the
+ * start of a voiced stretch is onset r or linking r, which Received Pronunciation keeps.
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ */
+function sustainedRhotic(samples, sampleRate) {
+  const { data, rate } = decimate(samples, sampleRate, 16000);
+  const frame = 320;
+  const hop = 160;
+  /** @type {{ voiced: boolean, rhotic: boolean }[]} */
+  const frames = [];
+  for (let i = 0; i + frame <= data.length; i += hop) {
+    const slice = data.subarray(i, i + frame);
+    let energy = 0;
+    let crosses = 0;
+    for (let j = 0; j < frame; j += 1) {
+      energy += slice[j] * slice[j];
+      if (j && (slice[j] >= 0) !== (slice[j - 1] >= 0)) crosses += 1;
+    }
+    const voiced = energy / frame >= 0.0008 && crosses / frame <= 0.3;
+    let rhotic = false;
+    if (voiced) {
+      const low = bandEnergy(slice, rate, 1300, 2200);
+      const high = bandEnergy(slice, rate, 2500, 3600);
+      const base = bandEnergy(slice, rate, 80, 480);
+      if (low + high >= base * 0.12 && low / (low + high) >= 0.64) rhotic = true;
+    }
+    frames.push({ voiced, rhotic });
+  }
+  let vowel = 0;
+  let sustained = 0;
+  let index = 0;
+  while (index < frames.length) {
+    if (!frames[index].voiced) {
+      index += 1;
+      continue;
+    }
+    let end = index;
+    while (end < frames.length && frames[end].voiced) end += 1;
+    const from = Math.min(end, index + 4);
+    let run = 0;
+    for (let k = from; k < end; k += 1) {
+      vowel += 1;
+      if (frames[k].rhotic) run += 1;
+      else {
+        if (run >= 4) sustained += run;
+        run = 0;
+      }
+    }
+    if (run >= 4) sustained += run;
+    index = end;
+  }
+  return { share: vowel ? sustained / vowel : 0, voiced: vowel };
+}
+
+/**
+ * Rhotic vowels bunch energy around 1.3–2.2 kHz. A clear British vowel keeps a higher third formant.
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ */
+function rhoticShare(samples, sampleRate) {
+  const { data, rate } = decimate(samples, sampleRate, 16000);
+  const frame = 320;
+  let voiced = 0;
+  let rhotic = 0;
+  for (let i = 0; i + frame <= data.length; i += frame * 2) {
+    const slice = data.subarray(i, i + frame);
+    let energy = 0;
+    let crosses = 0;
+    for (let j = 0; j < frame; j += 1) {
+      energy += slice[j] * slice[j];
+      if (j && (slice[j] >= 0) !== (slice[j - 1] >= 0)) crosses += 1;
+    }
+    if (energy / frame < 0.0008) continue;
+    if (crosses / frame > 0.3) continue;
+    const low = bandEnergy(slice, rate, 1300, 2200);
+    const high = bandEnergy(slice, rate, 2500, 3600);
+    const base = bandEnergy(slice, rate, 80, 480);
+    if (low + high < base * 0.12) continue;
+    voiced += 1;
+    if (low / (low + high) >= 0.64) rhotic += 1;
+  }
+  return { share: voiced ? rhotic / voiced : 0, voiced };
+}
+
+/**
+ * A flap is a short shallow dip between vowels. A clear t is a short closure. Breaths are longer and ignored.
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ */
+function tapCounts(samples, sampleRate) {
+  const { data, rate } = decimate(samples, sampleRate, 16000);
+  const hop = Math.max(1, Math.round(rate * 0.005));
+  /** @type {number[]} */
+  const env = [];
+  for (let i = 0; i + hop <= data.length; i += hop) {
+    let sum = 0;
+    for (let j = 0; j < hop; j += 1) sum += data[i + j] * data[i + j];
+    env.push(Math.sqrt(sum / hop));
+  }
+  const smooth = env.map((value, index) => {
+    const left = env[Math.max(0, index - 1)];
+    const right = env[Math.min(env.length - 1, index + 1)];
+    return (left + value + right) / 3;
+  });
+  let flaps = 0;
+  let closures = 0;
+  let index = 2;
+  while (index < smooth.length - 2) {
+    if (!(smooth[index] <= smooth[index - 1] && smooth[index] <= smooth[index + 1])) {
+      index += 1;
+      continue;
+    }
+    let leftAt = index;
+    for (let k = index; k >= Math.max(0, index - 18); k -= 1) if (smooth[k] >= smooth[leftAt]) leftAt = k;
+    let rightAt = index;
+    for (let k = index; k <= Math.min(smooth.length - 1, index + 18); k += 1) if (smooth[k] >= smooth[rightAt]) rightAt = k;
+    const side = Math.min(smooth[leftAt], smooth[rightAt]);
+    if (side < 0.012) {
+      index += 1;
+      continue;
+    }
+    let a = index;
+    let b = index;
+    while (a > leftAt && smooth[a] < side * 0.62) a -= 1;
+    while (b < rightAt && smooth[b] < side * 0.62) b += 1;
+    const dur = (b - a) * 5;
+    const depth = smooth[index] / side;
+    if (depth < 0.48 && depth >= 0.1 && dur >= 10 && dur <= 50) flaps += 1;
+    else if (depth < 0.1 && dur >= 18 && dur <= 110) closures += 1;
+    index = Math.max(index + 1, b);
+  }
+  return { flaps, closures };
+}
+
+/**
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ */
+function reductionScore(samples, sampleRate) {
+  const { data, rate } = decimate(samples, sampleRate, 16000);
+  const hop = Math.max(1, Math.round(rate * 0.01));
+  /** @type {number[]} */
+  const env = [];
+  let max = 0;
+  for (let i = 0; i + hop <= data.length; i += hop) {
+    let sum = 0;
+    for (let j = 0; j < hop; j += 1) sum += data[i + j] * data[i + j];
+    const rms = Math.sqrt(sum / hop);
+    env.push(rms);
+    if (rms > max) max = rms;
+  }
+  const gate = Math.max(0.008, max * 0.22);
+  /** @type {number[]} */
+  const lengths = [];
+  let run = 0;
+  const push = () => {
+    const ms = run * 10;
+    if (ms >= 40 && ms <= 420) lengths.push(ms);
+    run = 0;
+  };
+  env.forEach((value) => {
+    if (value >= gate) run += 1;
+    else if (run) push();
+  });
+  if (run) push();
+  if (lengths.length < 4) {
+    return { pts: 6, sure: false, note: "弱读 6/12。这一段太短，先按中等计。" };
+  }
+  const mean = lengths.reduce((sum, n) => sum + n, 0) / lengths.length;
+  const variance = lengths.reduce((sum, n) => sum + (n - mean) ** 2, 0) / lengths.length;
+  const cv = Math.sqrt(variance) / Math.max(1, mean);
+  const pts = cv >= 0.28 ? 12 : cv >= 0.18 ? 8 : 4;
+  const note =
+    pts >= 12
+      ? "弱读 12/12。a、of、the、and 有轻有短。两种口音都要这样。"
+      : pts >= 8
+        ? "弱读 8/12。虚词还可以再轻、再短一点。"
+        : "弱读 4/12。a、of、the、and 读得和实词差不多长。美音、英音的新闻都要弱下来。";
+  return { pts, sure: true, note };
+}
+
+/**
+ * @param {number} share
+ * @param {number} voiced
+ * @param {"us" | "uk"} accent
+ */
+function scoreRhotic(share, voiced, accent) {
+  if (voiced < 6) {
+    return { pts: 10, sure: false, note: "卷舌 10/20。元音太少，先按中等计。", short: "声音太短，听不准卷舌。" };
+  }
+  if (accent === "uk") {
+    const pts = share <= 0.06 ? 20 : share <= 0.12 ? 14 : share <= 0.2 ? 8 : 3;
+    const note =
+      pts >= 14
+        ? `卷舌 ${pts}/20。元音上没有拖住的 r。her、first、later、Born、researchers 的词尾收在元音上。词首 r 和 for‿a 这种短连读不扣。`
+        : `卷舌 ${pts}/20。Received 不在元音上卷舌。her、first、later、after、Born、southern、unearthed 现在像美音一直卷着。词首 r 不算错。`;
+    return { pts, sure: true, note, short: "元音上卷舌了。Received 的 her、first、later 不读 r。" };
+  }
+  const pts = share >= 0.22 ? 20 : share >= 0.15 ? 14 : share >= 0.09 ? 8 : 3;
+  const note =
+    pts >= 14
+      ? `卷舌 ${pts}/20。r 有卷住。美音 viewers、number、producers、treasures 听得出来。`
+      : `卷舌 ${pts}/20。美音词尾 r 要卷舌。viewers、number、producers、for、treasures、features 这次偏弱，像英音把 r 掉了。`;
+  return { pts, sure: true, note, short: "词尾 r 没卷住。美音 viewers、number、producers 要卷舌。" };
+}
+
+/**
+ * @param {number} flaps
+ * @param {number} closures
+ * @param {"us" | "uk"} accent
+ */
+function scoreTap(flaps, closures, accent) {
+  const total = flaps + closures;
+  if (total < 2) {
+    const note =
+      accent === "uk"
+        ? "辅音 9/18。没听清 t 的成阻，也没听到美音弹舌。Received 的 later、spotted、started 要有清楚的 t，不要弹成 ɾ，也不要吞成喉塞。"
+        : "辅音 9/18。t 的样子太少，弹舌先按中等计。";
+    return { pts: 9, sure: false, note, short: accent === "uk" ? "没听清 t。Received 要清楚的 t。" : "听不准 t。" };
+  }
+  const rate = flaps / total;
+  if (accent === "uk") {
+    const pts = rate <= 0.08 ? 18 : rate <= 0.16 ? 12 : rate <= 0.28 ? 7 : 3;
+    const note =
+      pts >= 12
+        ? `辅音 ${pts}/18。t 是清楚的齿龈音。Received 的 later、chatting、spotted、started、migrated 不弹成 ɾ。`
+        : `辅音 ${pts}/18。这些 t 弹成了美音 ɾ。Received 里 later、spotted、started、initiative 要读清楚的 t。`;
+    return { pts, sure: true, note, short: "t 弹舌了。Received 的 later、spotted、started 要清楚。" };
+  }
+  const pts = rate >= 0.22 ? 18 : rate >= 0.12 ? 13 : rate >= 0.06 ? 8 : 3;
+  const note =
+    pts >= 13
+      ? `辅音 ${pts}/18。听得到弹舌。美音 At a、thirty、cities 的 t 是 ɾ，不是清晰的 t。`
+      : `辅音 ${pts}/18。美音元音之间的 t 要弹成 ɾ。At‿a、thirty-five、cities 现在太清楚，像英音。`;
+  return { pts, sure: true, note, short: "t 太清楚了。美音 At a、thirty、cities 要弹成 ɾ。" };
+}
+
+/**
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ * @param {Spec} spec
+ * @returns {Grade}
+ */
+function grade(samples, sampleRate, spec) {
+  const accent = spec.accent === "uk" ? "uk" : "us";
+  const frame = Math.max(1, Math.floor(sampleRate * 0.02));
+  /** @type {number[]} */
+  const rms = [];
+  for (let i = 0; i < samples.length; i += frame) {
+    let sum = 0;
+    const n = Math.min(frame, samples.length - i);
+    for (let j = 0; j < n; j += 1) sum += samples[i + j] * samples[i + j];
+    rms.push(Math.sqrt(sum / n));
+  }
+  const max = rms.reduce((a, b) => Math.max(a, b), 0);
+  if (max < 0.008) {
+    return {
+      total: 0,
+      pause: 0,
+      ending: 0,
+      words: null,
+      pron: null,
+      accent,
+      headline: "没录到声音。",
+      detail: "靠近一点，再读这一句。",
+    };
+  }
+  const thresh = Math.max(0.01, max * 0.18);
+  /** @type {number[]} */
+  const pauses = [];
+  let run = 0;
+  let voiced = false;
+  rms.forEach((value, index) => {
+    const loud = value >= thresh;
+    if (loud) voiced = true;
+    if (!loud && voiced && index < rms.length - 1) run += 1;
+    else {
+      const seconds = (run * frame) / sampleRate;
+      if (seconds >= 0.14 && voiced) pauses.push(seconds);
+      run = 0;
+    }
+  });
+  const long = pauses.filter((item) => item >= 0.26).length;
+  let pause = 16;
+  if (spec.breaths === 0) pause = long > 1 ? 8 : 16;
+  else {
+    pause = Math.round((Math.min(long, spec.breaths) / spec.breaths) * 16);
+    const extra = Math.max(0, long - spec.breaths - 1);
+    pause -= extra * 3;
+    pause = Math.max(3, Math.min(20, pause));
+  }
+
+  let last = rms.length - 1;
+  while (last > 0 && rms[last] < thresh) last -= 1;
+  const tailStart = Math.max(0, last * frame - Math.floor(sampleRate * 0.28));
+  const midStart = Math.max(0, tailStart - Math.floor(sampleRate * 0.28));
+  const endHz = pitchAt(samples, sampleRate, tailStart, Math.floor(sampleRate * 0.28));
+  const midHz = pitchAt(samples, sampleRate, midStart, Math.floor(sampleRate * 0.28));
+  let slope = "flat";
+  if (endHz && midHz) {
+    if (endHz < midHz * 0.94) slope = "fall";
+    else if (endHz > midHz * 1.06) slope = "rise";
+  }
+  let ending = 8;
+  if (!spec.wantsFall) ending = 12;
+  else if (slope === "fall") ending = 15;
+  else if (slope === "rise") ending = 4;
+
+  const heard = spec.transcript || "";
+  const keys = heard ? keywordScore(heard, spec.hits) : null;
+  const keyPts = keys && keys.total ? Math.round((keys.got / keys.total) * 15) : 0;
+  const heardOk = Boolean(keys && keys.total);
+
+  const heardShape = accent === "uk" ? sustainedRhotic(samples, sampleRate) : rhoticShare(samples, sampleRate);
+  const rhotic = scoreRhotic(heardShape.share, heardShape.voiced, accent);
+  const taps = tapCounts(samples, sampleRate);
+  const tap = scoreTap(taps.flaps, taps.closures, accent);
+  const reduced = reductionScore(samples, sampleRate);
+  const pronPts = rhotic.pts + tap.pts + reduced.pts;
+
+  const raw = pause + ending + (heardOk ? keyPts : 0) + pronPts;
+  const scale = heardOk ? 100 : 85;
+  const total = Math.round((raw / scale) * 100);
+
+  const standard = accent === "uk" ? "Received Pronunciation" : "美音";
+  let headline = `按${standard}，发音和气口都接近稿子。`;
+  if (spec.wantsFall && slope === "rise") headline = "句尾还在往上扬。↘ 要落下来。";
+  else if (rhotic.sure && rhotic.pts <= 8) headline = rhotic.short;
+  else if (tap.sure && tap.pts <= 8) headline = tap.short;
+  else if (spec.breaths && long < spec.breaths) headline = "换气不够。稿上 // 的地方停一下。";
+  else if (long > spec.breaths + 2) headline = "读碎了。/ 只轻轻抬，不要每截都大停。";
+  else if (reduced.sure && reduced.pts <= 4) headline = "虚词没弱下来。a、of、the、and 不要读得和实词一样重。";
+  else if (keys && keys.miss.length) headline = "发音接近。黄底的词有漏。";
+
+  const pauseText = `气口 ${pause}/20，听到 ${long} 处明显停顿，稿上要换气 ${spec.breaths} 处。`;
+  const endText = slope === "fall" ? "句尾降下了。" : slope === "rise" ? "句尾在上扬。" : "句尾比较平。";
+  const keyText =
+    keys && keys.total
+      ? keys.miss.length
+        ? `新信息 ${keys.got}/${keys.total}。漏了 ${keys.miss.slice(0, 4).join("、")}。`
+        : `新信息 ${keys.got}/${keys.total}。`
+      : "这次没有英语识别，词有没有读漏先不记。发音按录音里的声音来评。";
+  const soft = typeof spec.confidence === "number" && spec.confidence < 0.55 ? "整句听起来不稳。" : "";
+  const heardBy = heardOk ? (accent === "uk" ? "识别用的是英式模型。连读 r 要自己对照稿子听，机器不把 for‿a 算成错误。" : "识别用的是美音模型。") : "";
+
+  return {
+    total: Math.max(0, Math.min(100, total)),
+    pause,
+    ending,
+    words: keys && keys.total ? keyPts : null,
+    pron: pronPts,
+    accent,
+    headline,
+    detail: `按${standard}标准。${pauseText}${endText}${keyText}${heardBy}${rhotic.note}${tap.note}${reduced.note}${soft}这是自检参考，不是考官分。`,
+  };
+}
+
+/** @param {"us" | "uk"} [accent] @returns {{ stop: () => void, text: () => string, confidence: () => number | null } | null} */
+function startListen(accent) {
+  const host = /** @type {any} */ (globalThis);
+  const Ctor = host.SpeechRecognition || host.webkitSpeechRecognition;
+  if (!Ctor) return null;
+  const rec = new Ctor();
+  rec.lang = accent === "uk" ? "en-GB" : "en-US";
+  rec.continuous = true;
+  rec.interimResults = true;
+  let text = "";
+  let confSum = 0;
+  let confN = 0;
+  rec.onresult = (/** @type {any} */ event) => {
+    text = "";
+    confSum = 0;
+    confN = 0;
+    for (let i = 0; i < event.results.length; i += 1) {
+      const alt = event.results[i][0];
+      text += `${alt.transcript} `;
+      if (typeof alt.confidence === "number" && alt.confidence > 0) {
+        confSum += alt.confidence;
+        confN += 1;
+      }
+    }
+  };
+  rec.onerror = () => {};
+  try {
+    rec.start();
+  } catch {
+    return null;
+  }
+  return {
+    stop() {
+      try {
+        rec.stop();
+      } catch {
+        /* already stopped */
+      }
+    },
+    text: () => text.trim(),
+    confidence: () => (confN ? confSum / confN : null),
+  };
+}
+
+</script>
+<script>
+const DATA = {"stories":[{"id":"manman","title":"要一个拥抱","meta":"ENGLISH NEWS · FEATURE · RECEIVED PRONUNCIATION · ABOUT 70″","lines":[{"n":"1","speak":"At Jitian Primary School in southwest China's Chengdu, fourth-grader Manman has a quiet understanding with her teachers and classmates: whenever she feels anxious or upset, she can ask for a hug.","why":"吉田小学是场景，打在 Jitian。成都读清，不做这句的落点。孩子是 Manman。这句的画面是她可以要一个拥抱，降在 hug。teachers、classmates、anxious、upset 读清，不打。","phono":"At、a、with、her、and、she、for 弱读。her 在辅音前不读 r。or‿upset、for‿a 要连读 r：拼写里有 r，后面是元音才读出来。understanding 里 der 的 r 不读。ask 是长 a，/ɑːsk/，不是美音的短 æ。Primary 里 pri 的 r 要读，它在元音前面。","chunks":[{"br":"up","toks":[{"t":"At","weak":"ət"},{"t":"Jitian","hit":true,"say":"jee-TYEN"},{"t":"Primary"},{"t":"School"}]},{"br":"breath","toks":[{"t":"in"},{"t":"southwest"},{"t":"China's"},{"t":"Chengdu,","say":"cheng-DOO"}]},{"br":"up","toks":[{"t":"fourth-grader","say":"FORTH-gray-də"},{"t":"Manman","hit":true,"say":"MAHN-mahn"},{"t":"has"},{"t":"a","weak":"ə"},{"t":"quiet"},{"t":"understanding","say":"un-duh-STAN-ding"}]},{"br":"up","toks":[{"t":"with","weak":"wɪð"},{"t":"her","weak":"hə"},{"t":"teachers"},{"t":"and","weak":"ən"},{"t":"classmates:"}]},{"br":"up","toks":[{"t":"whenever"},{"t":"she","weak":"ʃi"},{"t":"feels"},{"t":"anxious"},{"t":"or","weak":"ər","link":"cv"},{"t":"upset,"}]},{"br":"fall","toks":[{"t":"she","weak":"ʃi"},{"t":"can"},{"t":"ask","say":"ɑːsk"},{"t":"for","weak":"fər","link":"cv"},{"t":"a","weak":"ə"},{"t":"hug.","hit":true}]}]},{"n":"2","bridge":{"hold":"breath","tag":"背景 · 短停换气","note":"拥抱的约定说完。下一句解释她为什么需要这个约定。还是这个孩子，短停。"},"speak":"Born with severe hearing impairment and developmental delays, Manman once struggled to express herself.","why":"Manman 刚说过，不打。两点困难：impairment 升，delays 换气。后半落在 express。severe、hearing、developmental 是修饰，读清。herself 不打。","phono":"with、and、to 弱读。Born 是 /bɔːn/，不卷舌。severe 收在元音，后面 hearing 的 h 要读，不要把 r 连过去。impairment 里 air 的 r 不读。herself 的 her 在 s 前，不卷舌。","chunks":[{"br":"up","toks":[{"t":"Born","say":"bɔːn"},{"t":"with","weak":"wɪð"},{"t":"severe","say":"si-VEE-ə"},{"t":"hearing"},{"t":"impairment","hit":true,"say":"im-PEA-mənt"}]},{"br":"breath","toks":[{"t":"and","weak":"ən","plo":"d̚"},{"t":"developmental"},{"t":"delays,","hit":true}]},{"br":"fall","toks":[{"t":"Manman","say":"MAHN-mahn"},{"t":"once"},{"t":"struggled"},{"t":"to","weak":"tə"},{"t":"express","hit":true},{"t":"herself."}]}]},{"n":"3","bridge":{"hold":"breath","tag":"第一天 · 短停换气","note":"原因说完。下一句是开学第一天她怎么躲。还是同一个人，短停。"},"speak":"On her first day, she clung to her parents, too frightened to approach her teacher.","why":"第一天打 first。画面是 clung。不敢靠近，打在 frightened。parents、teacher 读清，不打。she 不打。","phono":"her、she、to 弱读。三处 her 后面都是辅音，r 都不读。first 是 /fɜːst/，不卷舌，t 在 day 前失爆。parents、teacher 词尾不卷。approach 的元音是 /əʊ/，不是美音的 /oʊ/。","chunks":[{"br":"up","toks":[{"t":"On"},{"t":"her","weak":"hə"},{"t":"first","hit":true,"say":"fɜːst","plo":"t̚"},{"t":"day,"}]},{"br":"up","toks":[{"t":"she","weak":"ʃi"},{"t":"clung","hit":true},{"t":"to","weak":"tə"},{"t":"her","weak":"hə"},{"t":"parents,","say":"PEA-rənts"}]},{"br":"fall","toks":[{"t":"too"},{"t":"frightened","hit":true},{"t":"to","weak":"tə"},{"t":"approach","say":"ə-prəʊtʃ"},{"t":"her","weak":"hə"},{"t":"teacher."}]}]},{"n":"4","bridge":{"hold":"reset","tag":"四年后 · 停下再起","note":"第一天落下。下面跳到四年后，她已经能回家讲学校。这是时间跳跃，停下再起。"},"speak":"Four years later, she comes home chatting about lunch, her classmates, and the guppies she helps look after.","why":"四年是跳跃，打 years。回家聊的三样：lunch 升，classmates 升，guppies 降。guppies 是这句最具体的新东西。later、home、chatting 不打。","phono":"she、her、and、the 弱读。Four 是 /fɔː/，years、later 都不卷舌。later、chatting、after 中间的 t 要清楚，不要弹成美音 ɾ。after 是长 a，/ˈɑːftə/。her 在 classmates 前，r 不读。","chunks":[{"br":"breath","toks":[{"t":"Four","say":"fɔː"},{"t":"years","hit":true,"say":"jɪəz"},{"t":"later,","say":"LAY-tə"}]},{"br":"up","toks":[{"t":"she","weak":"ʃi"},{"t":"comes"},{"t":"home"},{"t":"chatting","say":"CHAT-ing"},{"t":"about"},{"t":"lunch,","hit":true}]},{"br":"up","toks":[{"t":"her","weak":"hə"},{"t":"classmates,","hit":true}]},{"br":"fall","toks":[{"t":"and","weak":"ən"},{"t":"the","weak":"ðə"},{"t":"guppies","hit":true,"say":"GUP-eez"},{"t":"she","weak":"ʃi"},{"t":"helps"},{"t":"look"},{"t":"after.","say":"ɑːf-tə"}]}]},{"n":"5","bridge":{"hold":"breath","tag":"引语 · 短停换气","note":"日常说完。下一句换成母亲的话。短停，再起引语。"},"speak":"Her mother says, \"I feel she has a place in that classroom.\"","why":"说话人是 mother，要打。引语的点是 place。classroom 是那个班，读清，不盖过 place。feel、says 不打。","phono":"she、a 弱读。Her 在 mother 前，r 不读。mother 词尾不卷。classroom 的 class 是长 a，/klɑːs/。room 的 r 要读，因为它后面是元音。","chunks":[{"br":"up","toks":[{"t":"Her","say":"hɜː"},{"t":"mother","hit":true,"say":"MUH-ðə"},{"t":"says,"}]},{"br":"fall","toks":[{"t":"\"I"},{"t":"feel"},{"t":"she","weak":"ʃi"},{"t":"has"},{"t":"a","weak":"ə"},{"t":"place","hit":true},{"t":"in"},{"t":"that"},{"t":"classroom.","say":"klɑːs-room"}]}]},{"n":"6","bridge":{"hold":"reset","tag":"点题 · 停下再起","note":"母亲的话说完。下一句才点题：这是融合教育。停下再起，不要连着 classroom 滑过去。"},"speak":"That sense of belonging is the goal of an inclusive education initiative in Chengdu's Tianfu New Area.","why":"place 已经说完。这句把话说成政策，打在 inclusive。地点打在 Tianfu。belonging、goal、initiative、New Area 读清。成都不打。","phono":"of、is、the、an 弱读。an‿inclusive 连读。belonging、goal 的 o 是圆唇 /ɒ/ 和 /əʊ/，不是美音的 ah 或 ow。New 读 /njuː/，有 /j/。initiative 中间的 t 要清楚，不弹。Area 词中间的 r 要读。","chunks":[{"br":"up","toks":[{"t":"That"},{"t":"sense"},{"t":"of","weak":"əv"},{"t":"belonging","say":"bi-LɒNG-ing"},{"t":"is"},{"t":"the","weak":"ðə"},{"t":"goal","say":"gəʊl"}]},{"br":"up","toks":[{"t":"of","weak":"əv"},{"t":"an","weak":"ən","link":"cv"},{"t":"inclusive","hit":true,"say":"in-KLOO-siv"},{"t":"education"},{"t":"initiative","say":"i-NISH-ə-tiv"}]},{"br":"fall","toks":[{"t":"in"},{"t":"Chengdu's","say":"cheng-DOO's"},{"t":"Tianfu","hit":true,"say":"tyen-FOO"},{"t":"New","say":"njuː"},{"t":"Area.","say":"AIR-ri-ə"}]}]},{"n":"7","bridge":{"hold":"breath","tag":"启动 · 短停换气","note":"点题说完。下一句是哪一年开始、谁在支持、先做了几所。还是这个项目，短停。"},"speak":"Launched in twenty twenty-two with support from China's Ministry of Education and UNICEF, it started with four demonstration schools.","why":"2022 要打。支持方里 UNICEF 是一个词，要打。教育部读清，不一个词一个重音。起步是 four 所，打 four。Launched、support、demonstration 不打。","phono":"with、from、of、and、it 弱读。2022 读 twenty twenty-two。support 不卷舌。UNICEF 读成 YOO-ni-sef，不要拆字母，开头是 /juː/。started 的 t 在两个元音之间，要清楚，不弹。","chunks":[{"br":"up","toks":[{"t":"Launched"},{"t":"in"},{"t":"2022","hit":true,"say":"twenty twenty-two"},{"t":"with","weak":"wɪð"},{"t":"support","say":"sə-pɔːt"}]},{"br":"breath","toks":[{"t":"from","weak":"frəm"},{"t":"China's"},{"t":"Ministry"},{"t":"of","weak":"əv"},{"t":"Education"},{"t":"and","weak":"ən"},{"t":"UNICEF,","hit":true,"say":"YOO-ni-sef"}]},{"br":"fall","toks":[{"t":"it","weak":"ɪt"},{"t":"started","say":"STAH-tid"},{"t":"with","weak":"wɪð"},{"t":"four","hit":true,"say":"fɔː"},{"t":"demonstration"},{"t":"schools."}]}]},{"n":"8","bridge":{"hold":"breath","tag":"铺开 · 短停换气","note":"四所示范校说完。下一句是 2025 年铺到多少所、多少孩子。短停，数字不要连着念糊。"},"speak":"By twenty twenty-five, inclusive education practices had spread to sixty-six schools, benefiting eight thousand six hundred and eleven children.","why":"inclusive 刚说过，不打。这句就是三个数字：2025 抬，66 抬，8611 降。practices、spread、benefiting 不打。","phono":"had、to 弱读。2025 读 twenty twenty-five。66 读 sixty-six。8611 读 eight thousand six hundred and eleven，and 要读，这是英音数字。不要 eight thousand six hundred eleven。","chunks":[{"br":"up","toks":[{"t":"By"},{"t":"2025,","hit":true,"say":"twenty twenty-five"}]},{"br":"up","toks":[{"t":"inclusive"},{"t":"education"},{"t":"practices"},{"t":"had","weak":"həd"},{"t":"spread"},{"t":"to","weak":"tə"},{"t":"66","hit":true,"say":"sixty-six"},{"t":"schools,"}]},{"br":"fall","toks":[{"t":"benefiting"},{"t":"8,611","hit":true,"say":"eight thousand six hundred and eleven"},{"t":"children."}]}]}],"crib":[{"word":"Jitian / Manman","say":"jee-TYEN，MAHN-mahn","watch":"吉田，曼曼。两处都要清楚"},{"word":"Chengdu / Tianfu","say":"cheng-DOO，tyen-FOO","watch":"成都不打。天府是这句的地点"},{"word":"her / first / later","say":"hə，fɜːst，LAY-tə","watch":"辅音前不卷舌。later 的 t 清楚，不弹"},{"word":"or upset / for a","say":"ər‿upset，fər‿ə","watch":"linking r。拼写里有 r，后面是元音，要读"},{"word":"ask / after","say":"ɑːsk，ɑːf-tə","watch":"BATH 长 a。不是美音的短 æ"},{"word":"classroom","say":"klɑːs-room","watch":"class 长 a。room 的 r 要读"},{"word":"belonging / goal","say":"bi-LɒNG-ing，gəʊl","watch":"o 圆唇。goal 不要读成美音 ow"},{"word":"New","say":"njuː","watch":"有 /j/。不要 noo"},{"word":"UNICEF","say":"YOO-ni-sef","watch":"一个词。不要四个字母"},{"word":"8,611","say":"eight thousand six hundred and eleven","watch":"and 要读"},{"word":"impairment","say":"im-PEA-mənt","watch":"不卷舌"}]},{"id":"mammoth","title":"南方猛犸","meta":"ENGLISH NEWS · SCIENCE · RECEIVED PRONUNCIATION · ABOUT 70″","lines":[{"n":"1","speak":"Chinese researchers have discovered the country's first complete fossilized skull of a southern mammoth in the Gonghe Basin, on the northeastern edge of the Qinghai-Tibet Plateau.","why":"新闻是国内第一件完整的南方猛犸头骨。打 first，打 mammoth。地点打在 Gonghe。青藏高原是范围，读清，整段压低，不盖过共和。","phono":"have、the、of、a 弱读。researchers 开头的 r 要读，词尾 er 不卷。first、southern 不卷舌。fossilized 的 o 圆唇 /ɒ/。Plateau 是 /ˈplætəʊ/，不是 pla-TOO。","chunks":[{"br":"up","toks":[{"t":"Chinese"},{"t":"researchers","say":"ri-Sɜː-chəz"},{"t":"have","weak":"həv"},{"t":"discovered"}]},{"br":"up","toks":[{"t":"the","weak":"ðə"},{"t":"country's"},{"t":"first","hit":true,"say":"fɜːst"},{"t":"complete"},{"t":"fossilized","say":"FɒS-ə-lyzd"},{"t":"skull"}]},{"br":"up","toks":[{"t":"of","weak":"əv"},{"t":"a","weak":"ə"},{"t":"southern","say":"Sʌð-ən"},{"t":"mammoth","hit":true,"say":"MAM-əθ"}]},{"br":"fall","toks":[{"t":"in"},{"t":"the","weak":"ðə"},{"t":"Gonghe","hit":true,"say":"GɒNG-huh"},{"t":"Basin,"}]},{"br":"end","kind":"tail","toks":[{"t":"on"},{"t":"the","weak":"ðə"},{"t":"northeastern","say":"naw-THEES-tən"},{"t":"edge"},{"t":"of","weak":"əv"},{"t":"the","weak":"ðə"},{"t":"Qinghai-Tibet","say":"ching-HY ti-BET"},{"t":"Plateau.","say":"PLAT-əʊ"}]}]},{"n":"2","bridge":{"hold":"breath","tag":"尺寸 · 短停换气","note":"发现说完。下一句是头骨多大、旁边有没有牙。短停。"},"speak":"The skull measures seventy-five centimeters long and seventy centimeters wide, and was found with a set of tusks.","why":"头骨已知，不打。75 和 70 要打。一起出土的 tusks 是这句的落点。long、wide、centimeters 不打。","phono":"The、and、was、with、a、of 弱读。centimeters 重音在第一音节，词尾不卷舌。不要读成美音的 sen-tuh-mee-ters。","chunks":[{"br":"up","toks":[{"t":"The","weak":"ðə"},{"t":"skull"},{"t":"measures"},{"t":"75","hit":true,"say":"seventy-five"},{"t":"centimeters","say":"SEN-ti-mee-təz"},{"t":"long"}]},{"br":"up","toks":[{"t":"and","weak":"ən"},{"t":"70","hit":true,"say":"seventy"},{"t":"centimeters","say":"SEN-ti-mee-təz"},{"t":"wide,"}]},{"br":"fall","toks":[{"t":"and","weak":"ən"},{"t":"was","weak":"wəz"},{"t":"found"},{"t":"with","weak":"wɪð"},{"t":"a","weak":"ə"},{"t":"set"},{"t":"of","weak":"əv"},{"t":"tusks.","hit":true}]}]},{"n":"3","bridge":{"hold":"breath","tag":"出土 · 短停换气","note":"尺寸落下。下一句是几月挖出来的、哪个单位挖的。短停。"},"speak":"It was unearthed in August by a team from the Qinghai Provincial Geological Survey Institute.","why":"It 就是这个头骨，不打。August 要打。单位很长，只打 Geological。Qinghai 导语里的高原说过，不打。Survey、Institute 读清。","phono":"It、was、by、a、from、the 弱读。unearthed 是 /ʌnˈɜːθt/，不卷舌。August 是 /ˈɔːɡəst/，AW-gəst。Survey 的 er 不卷。Institute 读 IN-sti-tyoot，有 /j/。Geological 的 o 圆唇。","chunks":[{"br":"up","toks":[{"t":"It","weak":"ɪt"},{"t":"was","weak":"wəz"},{"t":"unearthed","say":"un-ɜːθt"},{"t":"in"},{"t":"August","hit":true,"say":"AW-gəst"}]},{"br":"fall","toks":[{"t":"by"},{"t":"a","weak":"ə"},{"t":"team"},{"t":"from","weak":"frəm"},{"t":"the","weak":"ðə"},{"t":"Qinghai","say":"ching-HY"},{"t":"Provincial"},{"t":"Geological","hit":true,"say":"jee-ə-LɒJ-i-kl"},{"t":"Survey","say":"Sɜː-vay"},{"t":"Institute.","say":"IN-sti-tjuːt"}]}]},{"n":"4","bridge":{"hold":"breath","tag":"线索 · 短停换气","note":"单位说完。下一句是他们怎么先在悬崖上看见一块骨头。短停。"},"speak":"While tracing paleontological clues in the basin, researchers first spotted a fifteen-centimeter bone fragment on a cliff.","why":"过程。打 spotted，尺寸打 15，地点降在 cliff。paleontological 是长词，读清，不打。researchers、basin、first 不打。这里的 first 只是“先看见”。","phono":"the、a 弱读。tracing、fragment 开头的 r 要读。paleontological 的 o 圆唇，重音在 LOD。spotted 的 o 圆唇，中间的 t 清楚，不弹。centimeter 词尾不卷。researchers 仍是开头 r 读、词尾不卷。","chunks":[{"br":"breath","toks":[{"t":"While"},{"t":"tracing"},{"t":"paleontological","say":"pay-li-on-tə-LɒD-ji-kl"},{"t":"clues"},{"t":"in"},{"t":"the","weak":"ðə"},{"t":"basin,"}]},{"br":"up","toks":[{"t":"researchers","say":"ri-Sɜː-chəz"},{"t":"first","say":"fɜːst"},{"t":"spotted","hit":true,"say":"SPɒT-id"},{"t":"a","weak":"ə"},{"t":"15-centimeter","hit":true,"say":"fifteen SEN-ti-mee-tə"},{"t":"bone"},{"t":"fragment"}]},{"br":"fall","toks":[{"t":"on"},{"t":"a","weak":"ə"},{"t":"cliff.","hit":true}]}]},{"n":"5","bridge":{"hold":"reset","tag":"鉴定 · 停下再起","note":"发现过程落下。下一句是中科院的鉴定和年代。这是结论，停下再起。"},"speak":"Experts at the Institute of Vertebrate Paleontology and Paleoanthropology, under the Chinese Academy of Sciences, later confirmed that the fossil belonged to a southern mammoth dating back between two million and one point three million years ago.","why":"研究所全称读清，不打。中科院是归属，整段压低。南方猛犸导语说过，确认时不打。这句新在年代：two million 抬，1.3 million 降。later、confirmed、belonged 不打。","phono":"at、the、of、and、that、a 弱读。Experts、confirmed 的 er 不卷。Vertebrate 第一个元音不卷，br 里的 r 要读。later 的 t 清楚，词尾不卷。fossil、belonged 的 o 圆唇。1.3 读 one point three。","chunks":[{"br":"up","toks":[{"t":"Experts","say":"EK-spɜːts"},{"t":"at"},{"t":"the","weak":"ðə"},{"t":"Institute","say":"IN-sti-tjuːt"},{"t":"of","weak":"əv"},{"t":"Vertebrate","say":"Vɜː-ti-brət"},{"t":"Paleontology","say":"pay-li-on-TɒL-ə-ji"}]},{"br":"breath","toks":[{"t":"and","weak":"ən"},{"t":"Paleoanthropology,","say":"pay-li-oh-an-thrə-PɒL-ə-ji"}]},{"br":"breath","kind":"paren","toks":[{"t":"under"},{"t":"the","weak":"ðə"},{"t":"Chinese"},{"t":"Academy"},{"t":"of","weak":"əv"},{"t":"Sciences,"}]},{"br":"up","toks":[{"t":"later","say":"LAY-tə"},{"t":"confirmed","say":"kən-fɜːmd"},{"t":"that","weak":"ðət"},{"t":"the","weak":"ðə"},{"t":"fossil","say":"FɒS-l"},{"t":"belonged","say":"bi-LɒNGD"},{"t":"to"},{"t":"a","weak":"ə"},{"t":"southern","say":"Sʌð-ən"},{"t":"mammoth"}]},{"br":"up","toks":[{"t":"dating"},{"t":"back"},{"t":"between"},{"t":"2","hit":true,"say":"two"},{"t":"million"}]},{"br":"fall","toks":[{"t":"and","weak":"ən"},{"t":"1.3","hit":true,"say":"one point three"},{"t":"million"},{"t":"years","say":"jɪəz"},{"t":"ago."}]}]},{"n":"6","bridge":{"hold":"breath","tag":"意义 · 短停换气","note":"年代落下。最后一句是化石保存得好，以及它说明猛犸在欧亚怎么迁移。短停收束。"},"speak":"Remarkably well-preserved and unusually complete, the fossil offers crucial evidence for understanding how mammoths migrated and evolved across Eurasia.","why":"Remarkably、unusually、crucial 都是评价，不打。保存状态打在 preserved。complete 导语说过，不打。意义降在 Eurasia。migrated、evolved 读清，不盖过范围。","phono":"and、the、for 弱读。Remarkably 开头的 r 要读，mark 的 ar 不卷，a 是长 /ɑː/。preserved 不卷舌。unusually 读 un-YOO，有 /j/。offers、evolved 的 o 圆唇，offers 不卷舌。for‿understanding 要连读 r。migrated 的 gr 要读 r，中间的 t 清楚，不弹。Eurasia 重音在 RAY，r 要读。","chunks":[{"br":"up","toks":[{"t":"Remarkably","say":"ri-Mɑː-kə-bli"},{"t":"well-preserved","hit":true,"say":"pri-ZɜːVD"}]},{"br":"up","toks":[{"t":"and","weak":"ən"},{"t":"unusually","say":"un-jʊː-zhu-ə-li"},{"t":"complete,"}]},{"br":"up","toks":[{"t":"the","weak":"ðə"},{"t":"fossil","say":"FɒS-l"},{"t":"offers","say":"ɒF-əz"},{"t":"crucial"},{"t":"evidence"}]},{"br":"fall","toks":[{"t":"for","weak":"fər","link":"cv"},{"t":"understanding","say":"un-duh-STAN-ding"},{"t":"how"},{"t":"mammoths"},{"t":"migrated","say":"MY-gray-tid"},{"t":"and","weak":"ən"},{"t":"evolved","say":"i-VɒLVD"},{"t":"across"},{"t":"Eurasia.","hit":true,"say":"yʊə-RAY-zhə"}]}]}],"crib":[{"word":"researchers","say":"ri-Sɜː-chəz","watch":"开头 r 读。词尾不卷"},{"word":"first / southern / unearthed","say":"fɜːst，Sʌð-ən，un-ɜːθt","watch":"元音上不卷舌"},{"word":"fossilized / spotted / fossil","say":"FɒS，SPɒT-id，FɒS-l","watch":"o 圆唇。spotted 的 t 不弹"},{"word":"Gonghe","say":"GɒNG-huh","watch":"共和。o 圆唇"},{"word":"centimeters","say":"SEN-ti-mee-təz","watch":"重音在第一音节。词尾不卷"},{"word":"August","say":"AW-gəst","watch":"/ɔː/。不是美音的 AH-gəst"},{"word":"Survey / Institute","say":"Sɜː-vay，IN-sti-tjuːt","watch":"er 不卷。Institute 有 /j/"},{"word":"Vertebrate","say":"Vɜː-ti-brət","watch":"第一个元音不卷。br 的 r 要读"},{"word":"Paleoanthropology","say":"pay-li-oh-an-thrə-PɒL-ə-ji","watch":"重音在 POL。o 圆唇"},{"word":"2 million / 1.3 million","say":"two million，one point three million","watch":"不要 one point third"},{"word":"Remarkably","say":"ri-Mɑː-kə-bli","watch":"开头 r 读。ar 不卷，a 是长 a"},{"word":"for understanding","say":"fər‿un-duh-STAN-ding","watch":"linking r。要读"},{"word":"unusually","say":"un-jʊː-zhu-ə-li","watch":"有 /j/。不要 oo"},{"word":"Eurasia / Plateau","say":"yʊə-RAY-zhə，PLAT-əʊ","watch":"重音在 RAY。Plateau 不要 pla-TOO"}]}]};
+/**
+ * Pitch path inside one sense group.
+ * 0 low, 1 onset, 2 mid, 3 lift, 4 peak.
+ * The chunk-final glide is still the break mark: up, breath, or fall.
+ */
+
+const LOW = new Set(
+  "a an the of to for and or in on at by from with as that than into between under across including also it its her his she an once while since about has have had is are was were be say said says".split(
+    " ",
+  ),
+);
+
+/** @param {{ weak?: string, t: string }} tok */
+function isLow(tok) {
+  if (tok.weak) return true;
+  const word = String(tok.t)
+    .toLowerCase()
+    .replace(/[^a-z']/g, "");
+  return word.length > 0 && LOW.has(word);
+}
+
+/** @param {{ t: string, hit?: boolean, weak?: string }[]} toks @param {number} from @param {number} to */
+function contentBetween(toks, from, to) {
+  const idx = [];
+  for (let i = from; i < to; i += 1) {
+    if (!isLow(toks[i]) && !toks[i].hit) idx.push(i);
+  }
+  return idx;
+}
+
+/**
+ * @param {{ toks: { t: string, hit?: boolean, weak?: string }[], br: string, kind?: string }} chunk
+ * @returns {number[]}
+ */
+function pitches(chunk) {
+  const toks = chunk.toks;
+  const n = toks.length;
+  /** @type {number[]} */
+  const levels = toks.map((tok) => (isLow(tok) ? 0 : 2));
+  if (chunk.kind === "tail") return toks.map((_, i) => (i === n - 1 ? 0 : 1));
+  if (chunk.kind === "paren") return toks.map((tok) => (tok.hit ? 2 : isLow(tok) ? 0 : 1));
+
+  /** @type {number[]} */
+  const hits = [];
+  toks.forEach((tok, i) => {
+    if (tok.hit) hits.push(i);
+  });
+
+  /** @param {number} from @param {number} to */
+  const climb = (from, to) => {
+    const idx = contentBetween(toks, from, to);
+    idx.forEach((i, k) => {
+      if (idx.length <= 1) levels[i] = 2;
+      else levels[i] = k < idx.length / 2 ? 1 : 2;
+    });
+  };
+
+  if (!hits.length) {
+    let last = n - 1;
+    for (let i = n - 1; i >= 0; i -= 1) {
+      if (!isLow(toks[i])) {
+        last = i;
+        break;
+      }
+    }
+    climb(0, last);
+    if (chunk.br === "fall") {
+      levels[last] = 0;
+      const prev = contentBetween(toks, 0, last);
+      if (prev.length) levels[prev[prev.length - 1]] = 3;
+    } else if (chunk.br === "up" || chunk.br === "breath") {
+      levels[last] = 3;
+    } else {
+      levels[last] = 2;
+    }
+    return levels;
+  }
+
+  climb(0, hits[0]);
+  hits.forEach((i) => {
+    levels[i] = 4;
+  });
+  for (let h = 0; h < hits.length - 1; h += 1) {
+    contentBetween(toks, hits[h] + 1, hits[h + 1]).forEach((i) => {
+      levels[i] = 2;
+    });
+  }
+  const lastHit = hits[hits.length - 1];
+  const after = [];
+  for (let i = lastHit + 1; i < n; i += 1) if (!isLow(toks[i])) after.push(i);
+  if (chunk.br === "fall") {
+    after.forEach((i, k) => {
+      levels[i] = Math.round(3 * (1 - (k + 1) / after.length));
+    });
+  } else if (chunk.br === "up" || chunk.br === "breath") {
+    after.forEach((i) => {
+      levels[i] = 2;
+    });
+    if (after.length) levels[after[after.length - 1]] = 3;
+  } else {
+    after.forEach((i) => {
+      levels[i] = 1;
+    });
+  }
+  return levels;
+}
+
+function waveHTML(chunk) {
+  const levels = pitches(chunk);
+  const toks = chunk.toks;
+  const weights = toks.map((tok) => Math.max(3, tok.t.replace(/[.,?!:;]+$/g, "").length));
+  const total = weights.reduce((sum, n) => sum + n, 0);
+  const width = 360;
+  const top = 6;
+  const bottom = 28;
+  let x = 0;
+  const pts = [];
+  const cells = [];
+  toks.forEach((tok, i) => {
+    const share = weights[i] / total;
+    const cx = (x + share / 2) * width;
+    const y = bottom - (levels[i] / 4) * (bottom - top);
+    pts.push(cx.toFixed(1) + "," + y.toFixed(1));
+    const label = tok.t.replace(/[.,?!:;]+$/g, "").replace(/&/g, "&").replace(/</g, "<");
+    const cls = tok.hit ? "peak" : levels[i] === 0 ? "low" : "";
+    cells.push('<span class="cell ' + cls + '" style="flex:' + weights[i] + '">' + label + "</span>");
+    x += share;
+  });
+  const last = levels[levels.length - 1];
+  const lastY = bottom - (last / 4) * (bottom - top);
+  if ((chunk.br === "up" || chunk.br === "breath") && last >= 2) pts.push(width - 4 + "," + Math.max(2, lastY - 7).toFixed(1));
+  if (chunk.br === "fall" && last >= 2) pts.push(width - 4 + "," + Math.min(34, lastY + 16).toFixed(1));
+  const tag = chunk.kind === "paren" ? "插入语，整段压低" : chunk.kind === "tail" ? "尾音压低，不要再冲高" : "";
+  return '<div class="wave">' + (tag ? '<span class="wave-tag">' + tag + "</span>" : "") +
+    '<svg viewBox="0 0 ' + width + ' 36" role="img" aria-label="语势"><polyline points="' + pts.join(" ") + '"/></svg>' +
+    '<div class="wave-row">' + cells.join("") + "</div></div>";
+}
+let mode = "both";
+let open = "1";
+let accent = "uk";
+let storyId = DATA.stories[0].id;
+let recKey = "";
+let media = null;
+let audioCtx = null;
+let recStarted = 0;
+let recTimer = 0;
+const takes = {};
+const newsOn = () => mode !== "phono";
+const phonoOn = () => mode !== "news";
+function face(tok) {
+  if (!(phonoOn() && tok.stress)) return tok.t;
+  const punct = (tok.t.match(/[.,?!:;]+$/) || [""])[0];
+  if (!punct || tok.stress.endsWith(punct)) return tok.stress;
+  return tok.stress + punct;
+}
+function slash(br) { return br === "up" ? "/ ↗" : br === "breath" ? "// ↗" : br === "fall" ? "↘" : ""; }
+function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+function tokHTML(tok) {
+  const marks = [];
+  if (phonoOn() && tok.weak) marks.push('<i class="mini">(' + tok.weak + ")</i>");
+  if (phonoOn() && tok.plo) marks.push('<i class="mini">' + tok.plo + "</i>");
+  if (phonoOn() && tok.asm) marks.push('<i class="mini">' + tok.asm + "</i>");
+  if (phonoOn() && tok.link) marks.push('<span class="tie">' + (tok.link === "w" ? "w‿" : tok.link === "j" ? "j‿" : "‿") + "</span>");
+  const say = tok.say ? '<i class="say">' + tok.say + "</i>" : "";
+  return '<span class="tok">' + say + '<span class="wordrow"><span class="' + (newsOn() && tok.hit ? "hit" : "") + '">' + face(tok) + "</span>" + marks.join("") + "</span></span>";
+}
+function piece() { return DATA.stories.find((item) => item.id === storyId) || DATA.stories[0]; }
+function draw() {
+  const current = piece();
+  document.getElementById("stories").innerHTML = DATA.stories.map((item, index) => '<button type="button" data-story="' + item.id + '" class="' + (item.id === current.id ? "on" : "") + '">' + item.title + "<small>第" + (index + 1) + "篇</small></button>").join("");
+  document.getElementById("story-title").textContent = current.title;
+  document.getElementById("story-meta").textContent = current.meta;
+  document.getElementById("modes").innerHTML = [
+    ["both", "合标", "两法叠在一张稿上"],
+    ["news", "只看新闻", "新信息、停连、降调"],
+    ["phono", "只看语音", "弱读、连读、失爆、词重音"]
+  ].map(([id, label, hint]) => '<button type="button" data-mode="' + id + '" class="' + (mode === id ? "on" : "") + '">' + label + "<small>" + hint + "</small></button>").join("");
+  const hits = [];
+  current.lines.forEach((line) => line.chunks.forEach((c) => c.toks.forEach((t) => { if (t.hit) hits.push(t.t.replace(/,+$/g, "").replace(/\.$/g, "")); })));
+  document.getElementById("spine").textContent = "信息链：" + hits.join(" · ");
+  document.getElementById("sheet").innerHTML = current.lines.map((line) => {
+    const key = current.id + ":" + line.n;
+    const join = line.bridge ? '<div class="join ' + line.bridge.hold + '"><b>' + line.bridge.tag + "</b><span>" + line.bridge.note + "</span></div>" : "";
+    const chunks = line.chunks.map((c) => '<p class="chunkline ' + (c.kind || "") + '">' + (newsOn() ? waveHTML(c) : "") + (c.kind === "paren" ? "(" : "") + c.toks.map(tokHTML).join("") + (c.kind === "paren" ? ")" : "") + (slash(c.br) ? '<em class="slash"> ' + slash(c.br) + "</em>" : "") + "</p>").join("");
+    const take = takes[key];
+    const heard = take ? '<p class="hint"><b>自检 ' + take.score.total + " · Received</b> " + take.score.headline + "<br>" + take.score.detail + '<br><audio controls src="' + take.url + '"></audio></p>' : "";
+    const recOn = recKey === key;
+    const notes = open === line.n ? '<div class="notes"><p><b style="color:var(--gold-ink)">新闻</b>' + line.why + '</p><p><b style="color:var(--blue)">语音</b>' + line.phono + '</p><p><button type="button" class="line-rec' + (recOn ? " on" : "") + '" data-rec="' + key + '">' + (recOn ? "停止并评分" : "录这一句") + "</button></p>" + heard + "</div>" : "";
+    return join + '<article class="line ' + (open === line.n ? "line-on" : "") + '"><button class="openbtn" type="button" data-open="' + line.n + '"><span class="num">' + line.n + "</span>" + (open === line.n ? "收起讲解" : "这句为什么这样标") + "</button>" + '<div class="script">' + chunks + "</div>" + notes + "</article>";
+  }).join("");
+  document.getElementById("crib").innerHTML = current.crib.map((row) => '<article><div>' + row.word + '</div><div class="sayw">' + row.say + "</div><div class=hint>" + row.watch + "</div></article>").join("");
+  const allBtn = document.getElementById("rec-all");
+  if (allBtn) allBtn.dataset.rec = current.id + ":all";
+  showAll();
+}
+function showAll() {
+  const take = takes[storyId + ":all"];
+  document.getElementById("allscore").innerHTML = take
+    ? '<p class="hint"><b>全篇自检 ' + take.score.total + " · Received</b> " + take.score.headline + "<br>" + take.score.detail + '<br><audio controls src="' + take.url + '"></audio></p>'
+    : "";
+}
+function canMic() {
+  return !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function pickMime() {
+  const types = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    ? ["audio/mp4", "audio/aac", "audio/webm"]
+    : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+  return types.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+}
+function micContext() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!audioCtx) audioCtx = new AC();
+  return audioCtx;
+}
+function paintRec() {
+  const btn = document.getElementById("rec-all");
+  const status = document.getElementById("rec-status");
+  if (btn) {
+    if (recKey.endsWith(":all")) {
+      const sec = Math.max(1, Math.round((Date.now() - recStarted) / 1000));
+      btn.textContent = "停止并评分 · " + sec + " 秒";
+      btn.classList.add("on");
+    } else if (!recKey) {
+      btn.textContent = "开始录音";
+      btn.classList.remove("on");
+    }
+  }
+  if (status && !status.dataset.hold) {
+    status.textContent = recKey
+      ? "正在用手机麦克风录音。读完后再点一次红色按钮，就会评分。"
+      : canMic()
+        ? "点「开始录音」，允许麦克风，读完全篇后再点一次，就会自动评分。展开某一句，也可以只录这一句。"
+        : "请用 Safari 打开这个网页，才能直接调用手机麦克风。本地文件可以点下面，选一段已经录好的声音。";
+  }
+  document.querySelectorAll(".line-rec").forEach((el) => {
+    const on = recKey === el.dataset.rec;
+    el.textContent = on ? "停止并评分" : "录这一句";
+    el.classList.toggle("on", on);
+  });
+}
+function sayStatus(text) {
+  const status = document.getElementById("rec-status");
+  if (!status) return;
+  status.dataset.hold = "1";
+  status.textContent = text;
+}
+async function finishTake(key, source, blob, ear) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const context = micContext();
+    if (context.state === "suspended") await context.resume();
+    const audio = await context.decodeAudioData(await blob.arrayBuffer());
+    const data = audio.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < data.length; i += 200) peak = Math.max(peak, Math.abs(data[i]));
+    if (data.length < 4000 || peak < 0.01) {
+      takes[key] = { url: url, score: { total: 0, headline: "没有录到声音。", detail: "请靠近手机，点允许麦克风，然后再读一遍。" } };
+    } else {
+      const spec = Object.assign(specOf(source), { accent: accent, transcript: ear && ear.text() ? ear.text() : null, confidence: ear ? ear.confidence() : null });
+      takes[key] = { url: url, score: grade(data, audio.sampleRate, spec) };
+    }
+  } catch (err) {
+    takes[key] = { url: url, score: { total: 0, headline: "录上了，但没能分析。", detail: "先听自己的录音。如果分数出不来，请用 Safari 打开网页再录一次。" } };
+  }
+  draw();
+  showAll();
+  paintRec();
+}
+async function recordTake(key, source) {
+  if (recKey) {
+    if (media && media.state === "recording") media.stop();
+    return;
+  }
+  if (!canMic()) {
+    sayStatus("这个页面调不到麦克风。请用 Safari 打开网页版；或点下面选一段已经录好的声音。");
+    if (key.endsWith(":all")) document.getElementById("recall").click();
+    return;
+  }
+  const context = micContext();
+  const unlocking = context.resume();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    sayStatus("没有拿到麦克风。请在手机弹出的提示里点「允许」，然后再点开始录音。");
+    return;
+  }
+  await unlocking;
+  const bits = [];
+  const ear = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? null : startListen(accent);
+  try {
+    const mime = pickMime();
+    media = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+  } catch (err) {
+    media = new MediaRecorder(stream);
+  }
+  media.ondataavailable = (event) => { if (event.data.size) bits.push(event.data); };
+  media.onstop = () => {
+    stream.getTracks().forEach((track) => track.stop());
+    if (ear) ear.stop();
+    clearInterval(recTimer);
+    recKey = "";
+    const blob = new Blob(bits, { type: media.mimeType || "audio/mp4" });
+    finishTake(key, source, blob, ear);
+  };
+  media.start(250);
+  recKey = key;
+  recStarted = Date.now();
+  const status = document.getElementById("rec-status");
+  if (status) delete status.dataset.hold;
+  paintRec();
+  clearInterval(recTimer);
+  recTimer = setInterval(paintRec, 500);
+  setTimeout(() => {
+    if (media && media.state === "recording" && recKey === key) media.stop();
+  }, key.endsWith(":all") ? 90000 : 40000);
+}
+document.body.addEventListener("click", (event) => {
+  const storyBtn = event.target.closest("[data-story]");
+  if (storyBtn) {
+    storyId = storyBtn.dataset.story;
+    open = "1";
+    draw();
+    return;
+  }
+  const modeBtn = event.target.closest("[data-mode]");
+  if (modeBtn) { mode = modeBtn.dataset.mode; draw(); return; }
+  const openBtn = event.target.closest("[data-open]");
+  if (openBtn) { open = open === openBtn.dataset.open ? "" : openBtn.dataset.open; draw(); return; }
+  const recBtn = event.target.closest("[data-rec]");
+  if (recBtn) {
+    const key = recBtn.dataset.rec;
+    const current = piece();
+    const source = key.endsWith(":all") ? current.lines : current.lines.find((item) => key === current.id + ":" + item.n);
+    if (source) recordTake(key, source);
+  }
+});
+async function scoreFile(key, source, file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const ctx = new AudioContext();
+    const audio = await ctx.decodeAudioData(await file.arrayBuffer());
+    await ctx.close();
+    const spec = Object.assign(specOf(source), { accent: accent, transcript: null, confidence: null });
+    takes[key] = { url: url, score: grade(audio.getChannelData(0), audio.sampleRate, spec) };
+  } catch (err) {
+    takes[key] = { url: url, score: { total: 0, headline: "录上了，但没能分析。", detail: "先听自己的录音。请用系统录音机再读一遍。" } };
+  }
+  draw();
+  showAll();
+}
+document.body.addEventListener("change", (event) => {
+  const input = event.target;
+  if (!input || !input.files || !input.files[0]) return;
+  const key = input.id === "recall" ? storyId + ":all" : input.dataset.file;
+  if (!key) return;
+  const current = piece();
+  const source = key.endsWith(":all") ? current.lines : current.lines.find((item) => key === current.id + ":" + item.n);
+  if (source) scoreFile(key, source, input.files[0]);
+  input.value = "";
+});
+draw();
+paintRec();
+if (/MicroMessenger/i.test(navigator.userAgent)) document.getElementById("wx-tip").style.display = "block";
+</script>
+</body>
+</html>
