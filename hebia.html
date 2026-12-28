@@ -63,6 +63,14 @@
   .join.reset { margin-top: 0.8rem; border-top-style: solid; } .join.reset b { color: var(--gold-ink); }
   .bar { display: flex; justify-content: space-between; gap: 0.6rem; align-items: flex-end; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; }
   .bar h2 { font-family: Palatino, "Songti SC", Georgia, serif; font-weight: 500; font-size: 1.25rem; line-height: 1.3; margin: 0.15rem 0; }
+  .recbox { margin: 0.85rem 0 0.3rem; }
+  .rec, .line-rec {
+    width: 100%; border: 0; border-radius: 0.9rem; background: var(--gold); color: var(--ink);
+    font: inherit; font-size: 1.05rem; font-weight: 650; padding: 0.95rem 1rem;
+  }
+  .rec.on, .line-rec.on { background: #9c2f2f; color: #fff; }
+  .line-rec { width: auto; font-size: 0.95rem; padding: 0.7rem 1rem; }
+  .filebtn { display: inline-block; margin-top: 0.55rem; color: var(--muted); font-size: 0.8rem; text-decoration: underline; }
   .legend { display: grid; grid-template-columns: 1fr; gap: 0.45rem; color: var(--muted); font-size: 0.75rem; line-height: 1.4; margin-top: 0.8rem; }
   .legend b { display: block; }
   .ratebox { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.4rem 0 0.6rem; }
@@ -88,7 +96,7 @@
 <main>
   <p class="kicker">浙传双语 · 播前合标</p>
   <h1>合标</h1>
-  <p class="lead">黄底是要打的新信息。蓝色小字是弱读、连读、失爆，读轻，不要打成重音。对照标注自己读，再用手机麦克风录音自检。</p>
+  <p class="lead">黄底是要打的新信息。蓝色小字是弱读、连读、失爆，读轻，不要打成重音。用 Safari 打开后，点金色的「开始录音」，读完再点一次，就会给你评分。</p>
   <div id="wx-tip">
     <b>存到「文件」里也不会出现 Safari 或 Chrome。这是苹果的限制，不是没点对。</b>
     <p>本地 html 文件不能交给浏览器。微信对文件也没有「用浏览器打开」。</p>
@@ -102,7 +110,11 @@
         <div class="hint">ENGLISH NEWS · FEATURE · ABOUT 60″</div>
         <h2>非遗遇上城市生活</h2>
       </div>
-      <label class="ghost">用手机麦克风录全篇<input id="recall" class="sr-only" type="file" accept="audio/*" capture="user"></label>
+    </div>
+    <div class="recbox">
+      <button type="button" class="rec" id="rec-all" data-rec="all">开始录音</button>
+      <p class="hint" id="rec-status">点「开始录音」，允许麦克风，读完全篇后再点一次，就会自动评分。展开某一句，也可以只录这一句。</p>
+      <label class="filebtn">已经用录音机读过，选这段声音来评分<input id="recall" class="sr-only" type="file" accept="audio/*"></label>
     </div>
     <div id="allscore"></div>
     <div class="legend">
@@ -516,6 +528,9 @@ let mode = "both";
 let open = "1";
 let recKey = "";
 let media = null;
+let audioCtx = null;
+let recStarted = 0;
+let recTimer = 0;
 const takes = {};
 const newsOn = () => mode !== "phono";
 const phonoOn = () => mode !== "news";
@@ -550,7 +565,8 @@ function draw() {
     const chunks = line.chunks.map((c) => '<p class="chunkline ' + (c.kind || "") + '">' + (c.kind === "paren" ? "(" : "") + c.toks.map(tokHTML).join("") + (c.kind === "paren" ? ")" : "") + (slash(c.br) ? '<em class="slash"> ' + slash(c.br) + "</em>" : "") + "</p>").join("");
     const take = takes[line.n];
     const heard = take ? '<p class="hint"><b>自检 ' + take.score.total + "</b> " + take.score.headline + "<br>" + take.score.detail + '<br><audio controls src="' + take.url + '"></audio></p>' : "";
-    const notes = open === line.n ? '<div class="notes"><p><b style="color:var(--gold-ink)">新闻</b>' + line.why + '</p><p><b style="color:var(--blue)">语音</b>' + line.phono + '</p><p><label class="ghost">用手机麦克风读<input class="sr-only" type="file" accept="audio/*" capture="user" data-file="' + line.n + '"></label></p>' + heard + "</div>" : "";
+    const recOn = recKey === line.n;
+    const notes = open === line.n ? '<div class="notes"><p><b style="color:var(--gold-ink)">新闻</b>' + line.why + '</p><p><b style="color:var(--blue)">语音</b>' + line.phono + '</p><p><button type="button" class="line-rec' + (recOn ? " on" : "") + '" data-rec="' + line.n + '">' + (recOn ? "停止并评分" : "录这一句") + "</button></p>" + heard + "</div>" : "";
     return join + '<article class="line ' + (open === line.n ? "line-on" : "") + '"><button class="openbtn" type="button" data-open="' + line.n + '"><span class="num">' + line.n + "</span>" + (open === line.n ? "收起讲解" : "这句为什么这样标") + "</button>" + '<div class="script">' + chunks + "</div>" + notes + "</article>";
   }).join("");
   document.getElementById("crib").innerHTML = DATA.crib.map((row) => '<article><div>' + row.word + '</div><div class="sayw">' + row.say + "</div><div class=hint>" + row.watch + "</div></article>").join("");
@@ -561,36 +577,122 @@ function showAll() {
     ? '<p class="hint"><b>全篇自检 ' + take.score.total + "</b> " + take.score.headline + "<br>" + take.score.detail + '<br><audio controls src="' + take.url + '"></audio></p>'
     : "";
 }
+function canMic() {
+  return !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function pickMime() {
+  const types = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    ? ["audio/mp4", "audio/aac", "audio/webm"]
+    : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+  return types.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+}
+function micContext() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!audioCtx) audioCtx = new AC();
+  return audioCtx;
+}
+function paintRec() {
+  const btn = document.getElementById("rec-all");
+  const status = document.getElementById("rec-status");
+  if (btn) {
+    if (recKey === "all") {
+      const sec = Math.max(1, Math.round((Date.now() - recStarted) / 1000));
+      btn.textContent = "停止并评分 · " + sec + " 秒";
+      btn.classList.add("on");
+    } else if (!recKey) {
+      btn.textContent = "开始录音";
+      btn.classList.remove("on");
+    }
+  }
+  if (status && !status.dataset.hold) {
+    status.textContent = recKey
+      ? "正在用手机麦克风录音。读完后再点一次红色按钮，就会评分。"
+      : canMic()
+        ? "点「开始录音」，允许麦克风，读完全篇后再点一次，就会自动评分。展开某一句，也可以只录这一句。"
+        : "请用 Safari 打开这个网页，才能直接调用手机麦克风。本地文件可以点下面，选一段已经录好的声音。";
+  }
+  document.querySelectorAll(".line-rec").forEach((el) => {
+    const on = recKey === el.dataset.rec;
+    el.textContent = on ? "停止并评分" : "录这一句";
+    el.classList.toggle("on", on);
+  });
+}
+function sayStatus(text) {
+  const status = document.getElementById("rec-status");
+  if (!status) return;
+  status.dataset.hold = "1";
+  status.textContent = text;
+}
+async function finishTake(key, source, blob, ear) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const context = micContext();
+    if (context.state === "suspended") await context.resume();
+    const audio = await context.decodeAudioData(await blob.arrayBuffer());
+    const data = audio.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < data.length; i += 200) peak = Math.max(peak, Math.abs(data[i]));
+    if (data.length < 4000 || peak < 0.01) {
+      takes[key] = { url: url, score: { total: 0, headline: "没有录到声音。", detail: "请靠近手机，点允许麦克风，然后再读一遍。" } };
+    } else {
+      const spec = Object.assign(specOf(source), { transcript: ear && ear.text() ? ear.text() : null, confidence: ear ? ear.confidence() : null });
+      takes[key] = { url: url, score: grade(data, audio.sampleRate, spec) };
+    }
+  } catch (err) {
+    takes[key] = { url: url, score: { total: 0, headline: "录上了，但没能分析。", detail: "先听自己的录音。如果分数出不来，请用 Safari 打开网页再录一次。" } };
+  }
+  draw();
+  showAll();
+  paintRec();
+}
 async function recordTake(key, source) {
-  if (recKey) { if (media) media.stop(); return; }
+  if (recKey) {
+    if (media && media.state === "recording") media.stop();
+    return;
+  }
+  if (!canMic()) {
+    sayStatus("这个页面调不到麦克风。请用 Safari 打开网页版；或点下面选一段已经录好的声音。");
+    if (key === "all") document.getElementById("recall").click();
+    return;
+  }
+  const context = micContext();
+  const unlocking = context.resume();
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch { alert("没有麦克风权限，没法录音。"); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    sayStatus("没有拿到麦克风。请在手机弹出的提示里点「允许」，然后再点开始录音。");
+    return;
+  }
+  await unlocking;
   const bits = [];
-  const ear = startListen();
-  media = new MediaRecorder(stream);
+  const ear = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? null : startListen();
+  try {
+    const mime = pickMime();
+    media = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+  } catch (err) {
+    media = new MediaRecorder(stream);
+  }
   media.ondataavailable = (event) => { if (event.data.size) bits.push(event.data); };
-  media.onstop = async () => {
+  media.onstop = () => {
     stream.getTracks().forEach((track) => track.stop());
     if (ear) ear.stop();
+    clearInterval(recTimer);
     recKey = "";
-    const blob = new Blob(bits, { type: media.mimeType || "audio/webm" });
-    const url = URL.createObjectURL(blob);
-    try {
-      const ctx = new AudioContext();
-      const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-      await ctx.close();
-      const spec = Object.assign(specOf(source), { transcript: ear && ear.text() ? ear.text() : null, confidence: ear ? ear.confidence() : null });
-      takes[key] = { url: url, score: grade(audio.getChannelData(0), audio.sampleRate, spec) };
-    } catch (err) {
-      takes[key] = { url: url, score: { total: 0, headline: "录上了，但没能分析。", detail: "先听自己的录音。" } };
-    }
-    draw();
-    showAll();
+    const blob = new Blob(bits, { type: media.mimeType || "audio/mp4" });
+    finishTake(key, source, blob, ear);
   };
-  media.start();
+  media.start(250);
   recKey = key;
-  draw();
+  recStarted = Date.now();
+  const status = document.getElementById("rec-status");
+  if (status) delete status.dataset.hold;
+  paintRec();
+  clearInterval(recTimer);
+  recTimer = setInterval(paintRec, 500);
+  setTimeout(() => {
+    if (media && media.state === "recording" && recKey === key) media.stop();
+  }, key === "all" ? 90000 : 40000);
 }
 document.body.addEventListener("click", (event) => {
   const modeBtn = event.target.closest("[data-mode]");
@@ -598,7 +700,11 @@ document.body.addEventListener("click", (event) => {
   const openBtn = event.target.closest("[data-open]");
   if (openBtn) { open = open === openBtn.dataset.open ? "" : openBtn.dataset.open; draw(); return; }
   const recBtn = event.target.closest("[data-rec]");
-  if (recBtn) recordTake(recBtn.dataset.rec, DATA.lines.find((item) => item.n === recBtn.dataset.rec));
+  if (recBtn) {
+    const key = recBtn.dataset.rec;
+    const source = key === "all" ? DATA.lines : DATA.lines.find((item) => item.n === key);
+    if (source) recordTake(key, source);
+  }
 });
 async function scoreFile(key, source, file) {
   const url = URL.createObjectURL(file);
@@ -624,6 +730,7 @@ document.body.addEventListener("change", (event) => {
   input.value = "";
 });
 draw();
+paintRec();
 if (/MicroMessenger/i.test(navigator.userAgent)) document.getElementById("wx-tip").style.display = "block";
 </script>
 </body>
