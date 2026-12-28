@@ -22,7 +22,8 @@
   #wx-tip p { margin: 0.4rem 0; }
   #wx-url { user-select: all; word-break: break-all; font-weight: 600; }
   .modes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
-  button { font: inherit; cursor: pointer; }
+  audio { width: 100%; height: 2.2rem; margin-top: 0.25rem; }
+  .anchors { display: grid; gap: 0.6rem; margin: 0.8rem 0 0.4rem; }
   #voice { display: block; width: 100%; margin-top: 0.35rem; padding: 0.75rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; }
   .modes button, .ghost {
     border: 0; border-radius: 999px; padding: 0.7rem 1rem; text-align: left; color: var(--paper); background: var(--desk-2);
@@ -87,6 +88,17 @@
       </div>
       <button class="ghost" id="readall" type="button">通读</button>
     </div>
+    <div class="anchors">
+      <div>
+        <b>女主播</b>
+        <audio controls preload="none" src="https://gxy43255-spec.github.io/audio/anchor-f.mp3"></audio>
+      </div>
+      <div>
+        <b>男主播</b>
+        <audio controls preload="none" src="https://gxy43255-spec.github.io/audio/anchor-m.mp3"></audio>
+      </div>
+    </div>
+    <p class="hint">这两条是按稿录好的美音，不走手机自带语音。黄底的词加重，// 换气，句号落下。专名按稿边读音。手机系统声音仍可在下面选，只作对照。</p>
     <label class="hint">美音主播
       <select id="voice" aria-label="美音主播"></select>
     </label>
