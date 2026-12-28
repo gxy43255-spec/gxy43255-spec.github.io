@@ -88,7 +88,7 @@
 <main>
   <p class="kicker">浙传双语 · 播前合标</p>
   <h1>合标</h1>
-  <p class="lead">黄底是要打的新信息。蓝色小字是弱读、连读、失爆，读轻，不要打成重音。用 Safari 或 Chrome 打开。美音主播在稿纸上方的那一栏里选。</p>
+  <p class="lead">黄底是要打的新信息。蓝色小字是弱读、连读、失爆，读轻，不要打成重音。对照标注自己读，再用手机麦克风录音自检。</p>
   <div id="wx-tip">
     <b>存到「文件」里也不会出现 Safari 或 Chrome。这是苹果的限制，不是没点对。</b>
     <p>本地 html 文件不能交给浏览器。微信对文件也没有「用浏览器打开」。</p>
@@ -102,37 +102,6 @@
         <div class="hint">ENGLISH NEWS · FEATURE · ABOUT 60″</div>
         <h2>非遗遇上城市生活</h2>
       </div>
-      <button class="ghost" id="readall" type="button">通读</button>
-    </div>
-    <div class="anchors">
-      <div>
-        <b>女主播 · 正常播报</b>
-        <audio controls preload="none" src="https://gxy43255-spec.github.io/audio/anchor-f-news.mp3"></audio>
-      </div>
-      <div>
-        <b>女主播 · 气口示范</b>
-        <audio controls preload="none" src="https://gxy43255-spec.github.io/audio/anchor-f.mp3"></audio>
-      </div>
-      <div>
-        <b>男主播 · 正常播报</b>
-        <audio controls preload="none" src="https://gxy43255-spec.github.io/audio/anchor-m-news.mp3"></audio>
-      </div>
-      <div>
-        <b>男主播 · 气口示范</b>
-        <audio controls preload="none" src="https://gxy43255-spec.github.io/audio/anchor-m.mp3"></audio>
-      </div>
-    </div>
-    <p class="hint">先听女声正常播报。后面几句已经按稿改过：没说完的词比它前面的词高，thirty-five、山东、广西、香云纱、topics、微博都是升的。降调只留在句尾，percent、audience、福建、江西、carving、together、discussions。气口示范是同一条语调，句和句之间停得更开。</p>
-    <label class="hint">美音主播
-      <select id="voice" aria-label="美音主播"></select>
-    </label>
-    <p class="hint" id="voicehint"></p>
-    <div class="ratebox">
-      <span>语速 <b id="raten">0.90×</b></span>
-      <input id="rate" type="range" min="0.7" max="1.15" step="0.05" value="0.9" aria-label="语速">
-      <button type="button" data-rate="0.75">慢练</button>
-      <button type="button" data-rate="0.9">跟读</button>
-      <button type="button" data-rate="1">常速</button>
       <label class="ghost">用手机麦克风录全篇<input id="recall" class="sr-only" type="file" accept="audio/*" capture="user"></label>
     </div>
     <div id="allscore"></div>
@@ -143,7 +112,7 @@
       <div><b>连着读 / 短停 / 再起</b>句与句的气口</div>
     </div>
     <div id="sheet"></div>
-    <p class="foot">女生美音按符号读：↗ 抬着走，// 换气，↘ 才落下。同一意群里辅音接元音要连，At‿a 的 t 在美音里弹成 ɾ。句号和真正的换气后面不连。自检听气口、句尾和发音，是练习参考，不是考官分。</p>
+    <p class="foot">对照符号自己读：↗ 抬着走，// 换气，↘ 才落下。同一意群里辅音接元音要连，At‿a 的 t 在美音里弹成 ɾ。句号和真正的换气后面不连。录完可以听自己的声音，自检只参考气口、句尾和发音，不是考官分。</p>
   </section>
   <h2 style="font-family:Palatino,Georgia,serif;font-weight:500">稿边读音</h2>
   <div class="crib" id="crib"></div>
@@ -545,8 +514,6 @@ function startListen() {
 const DATA = {"lines":[{"n":"1","speak":"A Chinese variety show, exploring the connection between intangible cultural heritage and urban life, has attracted a growing number of young viewers.","why":"主语整段都是铺垫，新闻在句尾：年轻观众。heritage 和 urban life 是一对，中间不换气。降在 viewers。Chinese、connection、attracted 不打。","phono":"A、and、of、a、has 弱读。同一意群要连：between‿intangible、heritage‿and、and‿urban、has‿attracted、attracted‿a、number‿of。show‿exploring 用 /w/，/ 只抬不顿，不要拆开。attracted 的 k 在 t 前失爆。the 后面都是辅音，全读 /ðə/。句号之后不跟下一句连。","chunks":[{"br":"up","toks":[{"t":"A","weak":"ə"},{"t":"Chinese"},{"t":"variety","stress":"vaˈriety"},{"t":"show","hit":true,"link":"w"}]},{"br":"breath","toks":[{"t":"exploring","stress":"exˈploring"},{"t":"the","weak":"ðə"},{"t":"connection","stress":"conˈnection"},{"t":"between","link":"cv"},{"t":"intangible","stress":"inˈtangible"},{"t":"cultural","stress":"ˈcultural"},{"t":"heritage","hit":true,"stress":"ˈheritage","link":"cv"},{"t":"and","weak":"ən","link":"cv"},{"t":"urban","hit":true},{"t":"life","hit":true}]},{"br":"fall","toks":[{"t":"has","weak":"həz","link":"cv"},{"t":"attracted","stress":"aˈttracted","plo":"k̚","link":"cv"},{"t":"a","weak":"ə"},{"t":"growing"},{"t":"number","link":"cv"},{"t":"of","weak":"əv"},{"t":"young","hit":true},{"t":"viewers.","hit":true}]}]},{"n":"2","bridge":{"hold":"breath","tag":"例证 · 短停换气","note":"上一句刚说年轻观众变多，这句是证据，不是另一条新闻。viewers 落下后只换一口气，音高留一点，接 under thirty-five。"},"speak":"At a recent symposium in Beijing, producers said that viewers under thirty-five accounted for thirty-seven point eight percent of the show's total audience.","why":"Beijing 只是场合，抬一下。producers said that 是来源，扔掉。35 还没说完，升；百分数才是这句的点，降在 percent。of the show's total audience 是分母，压低，不要再冲 audience。","phono":"a、that、for、of、the 弱读。At‿a 必须连：t 夹在两个元音中间，美音弹成 ɾ，不是清晰的 t，也不是失爆。viewers‿under、five‿accounted、symposium‿in、percent‿of、total‿audience 连读。recent 的 t、said 的 d、that 的 t、accounted 的 d 才是失爆。in Beijing：n 在 b 前变成 m。","chunks":[{"br":"up","toks":[{"t":"At","link":"cv","asm":"t→ɾ"},{"t":"a","weak":"ə"},{"t":"recent","plo":"t̚"},{"t":"symposium","stress":"symˈposium","link":"cv"},{"t":"in","asm":"n→m"},{"t":"Beijing,","hit":true,"stress":"Beiˈjing"}]},{"br":"up","toks":[{"t":"producers","stress":"proˈducers"},{"t":"said","plo":"d̚"},{"t":"that","weak":"ðət","plo":"t̚"},{"t":"viewers","link":"cv"},{"t":"under"},{"t":"35","hit":true,"say":"thirty-five","link":"cv"}]},{"br":"fall","toks":[{"t":"accounted","stress":"aˈccounted","plo":"d̚"},{"t":"for","weak":"fər"},{"t":"37.8 percent","hit":true,"say":"thirty-seven point eight percent","link":"cv"}]},{"br":"end","kind":"tail","toks":[{"t":"of","weak":"əv"},{"t":"the","weak":"ðə"},{"t":"show's"},{"t":"total","link":"cv"},{"t":"audience."}]}]},{"n":"3","bridge":{"hold":"reset","tag":"展开 · 停下再起","note":"百分数说完了。下一层才是节目叫什么、去了哪几座城。这里可以真正换气、重新起势，但不要换成另一条新闻的语气。"},"speak":"Titled Chrono Treasures, the show features six cities across nine episodes, including Foshan in Guangdong, Qingdao and Qufu in Shandong, and Fuzhou in Fujian.","why":"片名是新的，重读后声音抬着。six 和 nine 平行。列举前两项升，最后一项降。Qingdao 和 Qufu 是同一项里的两座城，名字都清楚，但只在 Shandong 后升一次。省名是标签，读清，轻于城市。","phono":"Titled 的 d、six 的 k、and Fuzhou 的 d 失爆。cities‿across、nine‿episodes、Foshan‿in 辅元连读。Qingdao‿and、Qufu‿in、Fuzhou‿in 加 /w/。Shandong‿and 只抬不顿也要连。episodes 后面是 //，换气，不跟 including 连。in Guangdong：n 在 g 前变成 ŋ。","chunks":[{"br":"up","toks":[{"t":"Titled","plo":"d̚"},{"t":"Chrono Treasures,","hit":true,"say":"KROH-noh TREZH-erz"}]},{"br":"breath","toks":[{"t":"the","weak":"ðə"},{"t":"show"},{"t":"features"},{"t":"six","hit":true,"plo":"k̚"},{"t":"cities","link":"cv"},{"t":"across"},{"t":"nine","hit":true,"link":"cv"},{"t":"episodes,","stress":"ˈepisodes"}]},{"br":"up","toks":[{"t":"including","stress":"inˈcluding"},{"t":"Foshan","hit":true,"say":"FOH-shahn","link":"cv"},{"t":"in","asm":"n→ŋ"},{"t":"Guangdong,","say":"gwahng-DOONG"}]},{"br":"up","toks":[{"t":"Qingdao","hit":true,"say":"CHING-dow","link":"w"},{"t":"and","weak":"ən"},{"t":"Qufu","hit":true,"say":"CHOO-foo","link":"w"},{"t":"in"},{"t":"Shandong,","say":"shahn-DONG","link":"cv"}]},{"br":"fall","toks":[{"t":"and","weak":"ən","plo":"d̚"},{"t":"Fuzhou","hit":true,"say":"FOO-joh","link":"w"},{"t":"in"},{"t":"Fujian.","say":"foo-JYEN"}]}]},{"n":"4","bridge":{"hold":"link","tag":"追加 · 连着读","note":"also 就是接着上一句的城市。Fujian 后面不要大停，It 轻起，气口不断。"},"speak":"It also visits Guilin in Guangxi and Jingdezhen in Jiangxi.","why":"It 还是这个节目，快起。追加两项：Guilin 升，Jingdezhen 降。","phono":"It‿also、Guilin‿in、Jingdezhen‿in 连读。Guangxi‿and 加 /j/。in Guangxi：n 在 g 前变成 ŋ。visits 的 t 在 s 前失爆。Jingdezhen 中间音节弱。","chunks":[{"br":"up","toks":[{"t":"It","link":"cv"},{"t":"also"},{"t":"visits","plo":"t̚"},{"t":"Guilin","hit":true,"say":"GWAY-lin","link":"cv"},{"t":"in","asm":"n→ŋ"},{"t":"Guangxi","say":"gwahng-SHEE","link":"j"}]},{"br":"fall","toks":[{"t":"and","weak":"ən","plo":"d̚"},{"t":"Jingdezhen","hit":true,"say":"JING-duh-JEN","link":"cv"},{"t":"in"},{"t":"Jiangxi.","say":"jyahng-SHEE"}]}]},{"n":"5","bridge":{"hold":"breath","tag":"具体化 · 短停换气","note":"城市说完，落到节目里看什么。停半拍就够。from 后面的例子连着读，插入语压低，不要又另起一段。"},"speak":"The program explores traditional crafts and cultural practices, from Xiangyunsha, also known as gambiered Guangdong silk, to the lion dance and cork carving.","why":"crafts and practices 只是预告，声音抬起。例子才是信息。also known as 是插入语，压低，但 gambiered 不能糊。lion dance 后再抬，降在 cork carving。","phono":"program‿explores、crafts‿and、known‿as、dance‿and 连读。dance 后面只是 /，不换气，and 要连上。and cultural、and cork 的 d 失爆，n 在 k 前变 ŋ。gambiered 的 d、cork 的 k 失爆。as、to 弱读。gambiered 两音节：GAM-beerd。","chunks":[{"br":"breath","toks":[{"t":"The","weak":"ðə"},{"t":"program","link":"cv"},{"t":"explores"},{"t":"traditional","stress":"traˈditional"},{"t":"crafts","link":"cv"},{"t":"and","weak":"ən","plo":"d̚","asm":"n→ŋ"},{"t":"cultural"},{"t":"practices,","stress":"ˈpractices"}]},{"br":"end","toks":[{"t":"from"},{"t":"Xiangyunsha,","hit":true,"say":"shyahng-yoon-SHAH"}]},{"br":"up","kind":"paren","toks":[{"t":"also"},{"t":"known","link":"cv"},{"t":"as","weak":"əz"},{"t":"gambiered","hit":true,"say":"GAM-beerd","stress":"ˈgambiered","plo":"d̚"},{"t":"Guangdong","say":"gwahng-DOONG"},{"t":"silk,"}]},{"br":"up","toks":[{"t":"to","weak":"tə"},{"t":"the","weak":"ðə"},{"t":"lion","hit":true},{"t":"dance","hit":true,"link":"cv"}]},{"br":"fall","toks":[{"t":"and","weak":"ən","plo":"d̚","asm":"n→ŋ"},{"t":"cork","hit":true,"plo":"k̚"},{"t":"carving.","hit":true}]}]},{"n":"6","bridge":{"hold":"reset","tag":"转折 · 停下再起","note":"前面都是事实，这句才是节目的做法。Rather than 之前停一下，让“不是拆开，而是放在一起”听得见。不要连着上一句的 crafts 滑过去。"},"speak":"Rather than presenting traditional culture as something separate from everyday life, the show brings cities, people and traditional crafts together.","why":"全篇只有这句在讲观点。被否定的是 separate，这里抬起。换气后不要再推销 the show。降在 together。落在 crafts 上，观点就没了。","phono":"than、as、from、and 弱读。culture‿as 用 r 连读，from‿everyday、people‿and 连读。separate 的 t 在 from 前失爆。and traditional 的 d 失爆。together 重音在 ge。everyday 是一个形容词。","chunks":[{"br":"breath","toks":[{"t":"Rather"},{"t":"than","weak":"ðən"},{"t":"presenting","stress":"preˈsenting"},{"t":"traditional"},{"t":"culture","link":"cv"},{"t":"as","weak":"əz"},{"t":"something"},{"t":"separate","hit":true,"stress":"ˈseprət","plo":"t̚"},{"t":"from","weak":"frəm","link":"cv"},{"t":"everyday","stress":"ˈeveryday"},{"t":"life,"}]},{"br":"fall","toks":[{"t":"the","weak":"ðə"},{"t":"show"},{"t":"brings"},{"t":"cities,"},{"t":"people","link":"cv"},{"t":"and","weak":"ən","plo":"d̚"},{"t":"traditional"},{"t":"crafts"},{"t":"together.","hit":true,"stress":"toˈgether"}]}]},{"n":"7","bridge":{"hold":"reset","tag":"收束 · 停下再给数字","note":"观点落在 together 上，留一拍，再收网上的结果。72 和后面的讨论量是一组，platforms 一带而过，不要在那里换大气。"},"speak":"Producers say the program has generated seventy-two trending topics on major social media platforms, including Sina Weibo, with eighty-seven point four eight million related online discussions.","why":"第二次 producers say，更轻。72 是高点，但不是结尾。platforms 是空话，不打。全篇收在大数字上：数字放慢，million 前不换气，降在 discussions，然后停住。","phono":"has、the 弱读。generated 的 d 在 seventy 前失爆。topics‿on、platforms‿including、with‿eighty-seven、related‿online 连读。on major：n 在 m 前变成 m。","chunks":[{"br":"up","toks":[{"t":"Producers"},{"t":"say"},{"t":"the","weak":"ðə"},{"t":"program"},{"t":"has","weak":"həz"},{"t":"generated","stress":"ˈgenerated","plo":"d̚"},{"t":"72","hit":true,"say":"seventy-two"},{"t":"trending"},{"t":"topics","link":"cv"}]},{"br":"breath","toks":[{"t":"on","asm":"n→m"},{"t":"major"},{"t":"social"},{"t":"media"},{"t":"platforms,","link":"cv"},{"t":"including"},{"t":"Sina","say":"SEE-nah"},{"t":"Weibo,","hit":true,"say":"WAY-boh"}]},{"br":"fall","toks":[{"t":"with","link":"cv"},{"t":"87.48 million","hit":true,"say":"eighty-seven point four eight million"},{"t":"related","link":"cv"},{"t":"online","stress":"ˈonline"},{"t":"discussions.","stress":"diˈscussions"}]}]}],"crib":[{"word":"Chrono Treasures","say":"KROH-noh TREZH-erz","watch":"节目名，不是 chronological"},{"word":"35","say":"thirty-five","watch":"一个词，重音在 five"},{"word":"37.8 percent","say":"thirty-seven point eight percent","watch":"不是 point eighty"},{"word":"Foshan","say":"FOH-shahn","watch":"佛山"},{"word":"Guangdong","say":"gwahng-DOONG","watch":"广东"},{"word":"Qingdao","say":"CHING-dow","watch":"q 读 ch，不读 k"},{"word":"Qufu","say":"CHOO-foo","watch":"曲阜"},{"word":"Shandong","say":"shahn-DONG","watch":"山东"},{"word":"Fuzhou","say":"FOO-joh","watch":"不是 Foochow"},{"word":"Fujian","say":"foo-JYEN","watch":"福建"},{"word":"Guilin","say":"GWAY-lin","watch":"桂林"},{"word":"Guangxi","say":"gwahng-SHEE","watch":"x 读 sh"},{"word":"Jingdezhen","say":"JING-duh-JEN","watch":"中间弱，景德镇"},{"word":"Jiangxi","say":"jyahng-SHEE","watch":"江西"},{"word":"Xiangyunsha","say":"shyahng-yoon-SHAH","watch":"香云纱，三音节"},{"word":"gambiered","say":"GAM-beerd","watch":"两音节，不要 gam-BYE-erd"},{"word":"lion dance / cork carving","say":"重音在 lion、cork","watch":"复合词前重"},{"word":"Sina Weibo","say":"SEE-nah WAY-boh","watch":"不是 wee-boh"},{"word":"72","say":"seventy-two","watch":"不拆开读"},{"word":"87.48 million","say":"eighty-seven point four eight million","watch":"小数点后逐位读"}]};
 let mode = "both";
 let open = "1";
-let run = 0;
-let rate = 0.9;
 let recKey = "";
 let media = null;
 const takes = {};
@@ -583,66 +550,10 @@ function draw() {
     const chunks = line.chunks.map((c) => '<p class="chunkline ' + (c.kind || "") + '">' + (c.kind === "paren" ? "(" : "") + c.toks.map(tokHTML).join("") + (c.kind === "paren" ? ")" : "") + (slash(c.br) ? '<em class="slash"> ' + slash(c.br) + "</em>" : "") + "</p>").join("");
     const take = takes[line.n];
     const heard = take ? '<p class="hint"><b>自检 ' + take.score.total + "</b> " + take.score.headline + "<br>" + take.score.detail + '<br><audio controls src="' + take.url + '"></audio></p>' : "";
-    const notes = open === line.n ? '<div class="notes"><p><b style="color:var(--gold-ink)">新闻</b>' + line.why + '</p><p><b style="color:var(--blue)">语音</b>' + line.phono + '</p><p><button type="button" data-play="' + line.n + '">听这一句</button> <label>用手机麦克风读<input class="sr-only" type="file" accept="audio/*" capture="user" data-file="' + line.n + '"></label></p>' + heard + "</div>" : "";
+    const notes = open === line.n ? '<div class="notes"><p><b style="color:var(--gold-ink)">新闻</b>' + line.why + '</p><p><b style="color:var(--blue)">语音</b>' + line.phono + '</p><p><label class="ghost">用手机麦克风读<input class="sr-only" type="file" accept="audio/*" capture="user" data-file="' + line.n + '"></label></p>' + heard + "</div>" : "";
     return join + '<article class="line ' + (open === line.n ? "line-on" : "") + '"><button class="openbtn" type="button" data-open="' + line.n + '"><span class="num">' + line.n + "</span>" + (open === line.n ? "收起讲解" : "这句为什么这样标") + "</button>" + '<div class="script">' + chunks + "</div>" + notes + "</article>";
   }).join("");
   document.getElementById("crib").innerHTML = DATA.crib.map((row) => '<article><div>' + row.word + '</div><div class="sayw">' + row.say + "</div><div class=hint>" + row.watch + "</div></article>").join("");
-}
-function chosenVoice() {
-  const list = speechSynthesis.getVoices();
-  const sel = document.getElementById("voice");
-  const picked = list.find((voice) => voice.voiceURI === (sel && sel.value));
-  return picked || rankVoices(list)[0] || null;
-}
-function fillVoices() {
-  const list = rankVoices(speechSynthesis.getVoices());
-  const sel = document.getElementById("voice");
-  const hint = document.getElementById("voicehint");
-  const current = sel.value;
-  sel.replaceChildren();
-  if (!list.length) {
-    const opt = document.createElement("option");
-    opt.value = "";
-    opt.textContent = "正在读取手机里的英语声音…";
-    sel.append(opt);
-    hint.textContent = "如果一直不出现：iPhone 打开「设置 → 辅助功能 → 朗读内容 → 声音 → 英语 → 美国」，下载 Samantha。";
-    return;
-  }
-  list.forEach((voice) => {
-    const opt = document.createElement("option");
-    opt.value = voice.voiceURI;
-    opt.textContent = voice.name + " · " + voice.lang;
-    sel.append(opt);
-  });
-  if (current && [...sel.options].some((opt) => opt.value === current)) sel.value = current;
-  const name = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "";
-  hint.textContent = /samantha|aria|jenny|salli|nicky|joanna/i.test(name)
-    ? "已选女生美音。点「通读」即可。"
-    : "请优先选 Samantha，或名字里带 en-US 的女声。";
-}
-function play(parts) {
-  run += 1;
-  const id = run;
-  speechSynthesis.cancel();
-  const voice = chosenVoice();
-  let i = 0;
-  const step = () => {
-    if (id !== run || i >= parts.length) return;
-    const part = parts[i];
-    setTimeout(() => {
-      if (id !== run) return;
-      const u = new SpeechSynthesisUtterance(part.text);
-      u.lang = "en-US";
-      u.rate = part.rate;
-      u.pitch = part.pitch;
-      u.volume = part.volume;
-      if (voice) u.voice = voice;
-      u.onend = () => { i += 1; step(); };
-      speechSynthesis.resume();
-      speechSynthesis.speak(u);
-    }, part.gap);
-  };
-  step();
 }
 function showAll() {
   const take = takes.all;
@@ -686,23 +597,9 @@ document.body.addEventListener("click", (event) => {
   if (modeBtn) { mode = modeBtn.dataset.mode; draw(); return; }
   const openBtn = event.target.closest("[data-open]");
   if (openBtn) { open = open === openBtn.dataset.open ? "" : openBtn.dataset.open; draw(); return; }
-  const rateBtn = event.target.closest("[data-rate]");
-  if (rateBtn) {
-    rate = Number(rateBtn.dataset.rate);
-    document.getElementById("rate").value = String(rate);
-    document.getElementById("raten").textContent = rate.toFixed(2) + "×";
-    return;
-  }
-  const one = event.target.closest("[data-play]");
-  if (one) {
-    const line = DATA.lines.find((item) => item.n === one.dataset.play);
-    if (line) play(lineParts(line, rate));
-    return;
-  }
   const recBtn = event.target.closest("[data-rec]");
   if (recBtn) recordTake(recBtn.dataset.rec, DATA.lines.find((item) => item.n === recBtn.dataset.rec));
 });
-document.getElementById("readall").addEventListener("click", () => play(scriptParts(DATA.lines, rate)));
 async function scoreFile(key, source, file) {
   const url = URL.createObjectURL(file);
   try {
@@ -726,15 +623,6 @@ document.body.addEventListener("change", (event) => {
   if (source) scoreFile(key, source, input.files[0]);
   input.value = "";
 });
-document.getElementById("rate").addEventListener("input", (event) => {
-  rate = Number(event.target.value);
-  document.getElementById("raten").textContent = rate.toFixed(2) + "×";
-});
-document.getElementById("voice").addEventListener("change", fillVoices);
-speechSynthesis.addEventListener("voiceschanged", fillVoices);
-fillVoices();
-setTimeout(fillVoices, 400);
-setTimeout(fillVoices, 1200);
 draw();
 if (/MicroMessenger/i.test(navigator.userAgent)) document.getElementById("wx-tip").style.display = "block";
 </script>
